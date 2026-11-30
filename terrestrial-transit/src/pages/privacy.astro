@@ -1,21 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const pageTitle = "Privacy Policy | 3D Model File Converter";
-const pageDescription = "Read the Privacy Policy for 3D Model File Converter. Learn how our client-side WebAssembly architecture ensures 100% privacy with zero file uploads.";
+const pageTitle = 'Privacy Policy | 3D Model File Converter';
+const pageDescription =
+  'Read the Privacy Policy for 3D Model File Converter. Learn how our client-side WebAssembly architecture ensures 100% privacy with zero file uploads.';
 ---
 
 <Layout title={pageTitle} description={pageDescription} canonicalPath="/privacy">
-  <div class="py-16 sm:py-20">
+  <div class="py-10 sm:py-20">
     <!-- Header -->
-    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-12">
-      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-4 tracking-wide">
+    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-8 sm:mb-12">
+      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3 sm:mb-4 tracking-wide">
         Legal & Privacy · Updated for 2026
       </p>
-      <h1 class="text-[32px] sm:text-[48px] font-semibold leading-[1] tracking-[-2.4px] text-ink mb-4">
+      <h1 class="text-[32px] sm:text-[48px] font-semibold leading-[1.05] sm:leading-[1] tracking-[-1px] sm:tracking-[-2.4px] text-ink mb-4">
         Privacy Policy
       </h1>
-      <p class="text-[16px] leading-6 text-body max-w-[620px] mx-auto">
+      <p class="text-[15px] sm:text-[16px] leading-6 text-body max-w-[620px] mx-auto">
         We believe your 3D models and proprietary CAD engineering designs belong exclusively to you. Learn how our in-browser architecture guarantees absolute privacy.
       </p>
     </div>
@@ -27,7 +28,7 @@ const pageDescription = "Read the Privacy Policy for 3D Model File Converter. Le
       <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
         <h2 class="text-[16px] font-semibold text-ink mb-2">Summary in Plain English</h2>
         <p class="text-[14px] leading-6 text-body">
-          <strong>3D Model File Converter does NOT upload, store, collect, or transmit your 3D models or CAD files.</strong> All file parsing, B-Rep boundary calculations, polygon decimation, tessellation, and exports execute 100% locally inside your web browser using client-side JavaScript, Web Workers, and WebAssembly (OpenCascade.js & Three.js). Your files never touch our servers or any third-party cloud.
+          <strong>3D Model File Converter does NOT upload, store, collect, or transmit your 3D models or CAD files.</strong> All file parsing, B-Rep boundary calculations, mesh simplification, tessellation, and exports execute 100% locally inside your web browser using client-side JavaScript, Web Workers, and WebAssembly (OpenCascade.js & Three.js). Your files never touch our servers or any third-party cloud.
         </p>
       </div>
 
@@ -51,7 +52,7 @@ const pageDescription = "Read the Privacy Policy for 3D Model File Converter. Le
         <ul class="list-disc pl-5 space-y-2 text-[14px] sm:text-[15px] leading-6 text-body">
           <li>The files are accessed strictly via the HTML5 File API within your local browser runtime.</li>
           <li>No HTTP POST, PUT, or WebSocket transfer transmits your file contents, geometry, vertices, textures, or metadata across the internet.</li>
-          <li>All file transformations happen in dedicated Web Worker threads operating directly on your device’s CPU and memory.</li>
+          <li>All file transformations happen in dedicated Web Worker threads operating directly on your device's CPU and memory.</li>
         </ul>
       </section>
 
@@ -73,10 +74,10 @@ const pageDescription = "Read the Privacy Policy for 3D Model File Converter. Le
       <section class="space-y-3">
         <h2 class="text-[20px] sm:text-[22px] font-semibold text-ink tracking-tight">4. Browser Memory & Temporary Data Lifecycle</h2>
         <p class="text-[14px] sm:text-[15px] leading-6 text-body">
-          During conversion, converted models and ZIP archives are stored temporarily in your browser's RAM as in-memory <span class="font-mono text-[13px] text-ink">Blob</span> objects. When you click download, a local browser object URL (<span class="font-mono text-[13px] text-ink">blob:http://...</span>) triggers your native browser save dialog.
+          During conversion, converted models and ZIP archives are stored temporarily in your browser's RAM as in-memory <span class="font-mono text-[13px] text-ink">Blob</span> objects. When you click download, a local browser object URL (<span class="font-mono text-[13px] text-ink">blob:https://...</span>) triggers your native browser save dialog.
         </p>
         <p class="text-[14px] sm:text-[15px] leading-6 text-body">
-          Once the download finishes or you reload/close the browser tab, all temporary memory allocations and worker heaps are immediately destroyed and reclaimed by your operating system.
+          Once the download finishes or you reload or close the browser tab, all temporary memory allocations and worker heaps are immediately destroyed and reclaimed by your operating system.
         </p>
       </section>
 

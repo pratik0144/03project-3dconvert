@@ -21,8 +21,13 @@ export default function Preview3D({ file, format }: Preview3DProps) {
     const height = container.clientHeight;
 
     // Setup scene
+    const isDarkTheme = () => document.documentElement.classList.contains('dark');
+    const lightBg = new THREE.Color(0xfafafa);
+    const darkBg = new THREE.Color(0x1b1d1e);
+    const targetBg = isDarkTheme() ? darkBg.clone() : lightBg.clone();
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xfafafa);
+    scene.background = targetBg.clone();
 
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -45,13 +50,34 @@ export default function Preview3D({ file, format }: Preview3DProps) {
     scene.add(backLight);
 
     // Grid helper
-    const gridHelper = new THREE.GridHelper(10, 20, 0xebebeb, 0xebebeb);
+    let gridScale = 1;
+    const createGrid = (dark: boolean) => {
+      const color = dark ? 0x323639 : 0xebebeb;
+      const helper = new THREE.GridHelper(10, 20, color, color);
+      helper.scale.setScalar(gridScale);
+      return helper;
+    };
+    let gridHelper = createGrid(isDarkTheme());
     scene.add(gridHelper);
+
+    const themeObserver = new MutationObserver(() => {
+      const dark = isDarkTheme();
+      targetBg.copy(dark ? darkBg : lightBg);
+      const nextGrid = createGrid(dark);
+      scene.remove(gridHelper);
+      gridHelper.dispose();
+      gridHelper = nextGrid;
+      scene.add(gridHelper);
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     let animationId: number;
 
     const animate = () => {
       animationId = requestAnimationFrame(animate);
+      if (scene.background instanceof THREE.Color && !scene.background.equals(targetBg)) {
+        scene.background.lerp(targetBg, 0.15);
+      }
       controls.update();
       renderer.render(scene, camera);
     };
@@ -123,7 +149,8 @@ export default function Preview3D({ file, format }: Preview3DProps) {
           camera.lookAt(0, 0, 0);
           controls.target.set(0, 0, 0);
 
-          gridHelper.scale.setScalar(maxDim / 10);
+          gridScale = maxDim / 10;
+          gridHelper.scale.setScalar(gridScale);
         }
 
         setLoading(false);
@@ -150,7 +177,9 @@ export default function Preview3D({ file, format }: Preview3DProps) {
 
     return () => {
       cancelAnimationFrame(animationId);
+      themeObserver.disconnect();
       resizeObserver.disconnect();
+      gridHelper.dispose();
       controls.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
@@ -160,8 +189,8 @@ export default function Preview3D({ file, format }: Preview3DProps) {
   }, [file, format]);
 
   return (
-    <div className="relative w-full h-full min-h-[200px] rounded-md overflow-hidden bg-canvas-elevated border border-hairline">
-      <div ref={containerRef} className="w-full h-full min-h-[200px]" />
+    <div className="relative w-full h-full min-h-[200px] rounded-md overflow-hidden bg-canvas-elevated border border-hairline overscroll-contain touch-none">
+      <div ref={containerRef} className="w-full h-full min-h-[200px] touch-none" />
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-canvas-elevated/80">
           <div className="flex items-center gap-2 text-[12px] text-mute font-mono">

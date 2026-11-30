@@ -3,121 +3,269 @@ import Layout from '../layouts/Layout.astro';
 import Converter from '../components/converter/Converter';
 import { CONVERSIONS, FORMATS, slug } from '../data/conversions';
 import { SEO_CONTENT } from '../data/seo-content';
+import { TOOL_FAQS } from '../data/tool-faqs';
+import {
+  OG_IMAGE_URL,
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SITE_SHORT_NAME,
+  WEBSITE_ID,
+  buildBreadcrumbSchema,
+  resolveCanonicalUrl,
+} from '../lib/seo';
 
 export function getStaticPaths() {
-  return CONVERSIONS.map(({ from, to }) => ({
+  return CONVERSIONS.map(({ from, to }, index) => ({
     params: { slug: slug(from, to) },
-    props: { from, to },
+    props: { from, to, routeIndex: index },
   }));
 }
 
-const { from, to } = Astro.props;
+const { from, to, routeIndex } = Astro.props;
 const fromLabel = FORMATS[from];
 const toLabel = FORMATS[to];
 const pageSlug = slug(from, to);
 const seo = SEO_CONTENT[pageSlug];
+const faqs = TOOL_FAQS[pageSlug] ?? [];
+const pageUrl = resolveCanonicalUrl(`/${pageSlug}`);
+const homeUrl = resolveCanonicalUrl('/');
 
-// Fallback values if SEO content is missing
+const stripHtml = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+
 const title = seo?.title ?? `${fromLabel} to ${toLabel} Converter | 3D Model File Converter`;
-const description = seo?.metaDescription ?? `Convert ${fromLabel} to ${toLabel} online for free. Fast, private, browser-based 3D file converter. No upload required.`;
+const description =
+  seo?.metaDescription ??
+  `Convert ${fromLabel} to ${toLabel} online for free. Fast, private, browser-based 3D file converter. No upload required.`;
 const h1Text = seo?.h1 ?? `${fromLabel} to ${toLabel} Converter`;
-const h1Sub = seo?.h1Subtitle ?? `Convert ${fromLabel} files to ${toLabel} format — free, private, and entirely in your browser.`;
+const h1Sub =
+  seo?.h1Subtitle ??
+  `Convert ${fromLabel} files to ${toLabel} format quickly, privately, and entirely in your browser.`;
 
-// Structured data for each conversion tool page
-const structuredData = [
+const isFromCad = from === 'step' || from === 'iges';
+const isToCad = to === 'step';
+const routeCategory =
+  isFromCad && isToCad
+    ? 'cad-to-cad'
+    : isFromCad
+      ? 'cad-to-mesh'
+      : isToCad
+        ? 'mesh-to-cad'
+        : 'mesh-to-mesh';
+
+const eyebrowByCategory: Record<typeof routeCategory, string> = {
+  'cad-to-cad': `Lossless CAD Translation · ISO 10303 · In-Browser`,
+  'cad-to-mesh': `CAD Tessellation · OpenCASCADE WASM · Zero Uploads`,
+  'mesh-to-cad': `Mesh to Faceted B-Rep · WebAssembly · Private`,
+  'mesh-to-mesh': `Client-Side Mesh Pipeline · Web Workers · Free`,
+};
+
+const step2ByTarget: Record<string, { title: string; body: string }> = {
+  stl: {
+    title: `${toLabel} print mesh pre-selected`,
+    body: isFromCad
+      ? `Target defaults to binary STL. Verify bounding-box dimensions in mm or rescale before tessellation.`
+      : `Output is pre-set to binary STL. Adjust X/Y/Z scale or target dimensions right before converting.`,
+  },
+  obj: {
+    title: `${toLabel} mesh output ready`,
+    body: `Output is pre-set to Wavefront OBJ with vertex welding and smooth normal reconstruction.`,
+  },
+  step: {
+    title: `STEP B-Rep target selected`,
+    body: isFromCad
+      ? `Target defaults to ISO 10303 STEP for lossless NURBS and B-Rep surface translation.`
+      : `Output is set to faceted STEP B-Rep, with automatic 20k-triangle simplification offered for dense scans.`,
+  },
+  '3mf': {
+    title: `3MF package pre-selected`,
+    body: `Output is set to compressed 3MF with explicit millimeter unit declarations in XML.`,
+  },
+  glb: {
+    title: `glTF Binary (GLB) ready`,
+    body: `Output is set to self-contained GLB with a neutral PBR material for WebGL and AR viewers.`,
+  },
+};
+
+const step3ByCategory: Record<typeof routeCategory, { title: string; body: string }> = {
+  'cad-to-cad': {
+    title: 'Translate B-Rep locally',
+    body: 'OpenCASCADE WebAssembly maps entities directly inside your browser without triangle approximation.',
+  },
+  'cad-to-mesh': {
+    title: 'Tessellate NURBS locally',
+    body: 'OpenCASCADE WebAssembly evaluates surfaces and welds boundary vertices inside a background worker.',
+  },
+  'mesh-to-cad': {
+    title: 'Synthesize B-Rep in browser',
+    body: 'A dedicated CAD Web Worker welds triangles and builds faceted B-Rep faces entirely on your device.',
+  },
+  'mesh-to-mesh': {
+    title: 'Process in Web Workers',
+    body: 'Three.js and fflate run locally in background threads with zero server upload or file limits.',
+  },
+};
+
+const howItWorksSteps = [
   {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": `${fromLabel} to ${toLabel} Converter`,
-    "url": `https://3dmodelfileconverter.com/${pageSlug}`,
-    "description": description,
-    "applicationCategory": "DesignApplication",
-    "operatingSystem": "Any (browser-based)",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "browserRequirements": "Requires a modern browser with WebAssembly support",
-    "featureList": [
-      `${fromLabel} to ${toLabel} conversion`,
-      "100% client-side processing",
-      "No file upload required",
-      "Batch conversion support",
-      "3D preview before download",
-      "No signup or account needed"
-    ],
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "3D Model File Converter",
-      "url": "https://3dmodelfileconverter.com"
-    }
+    icon: '📁',
+    title: `Drop your ${fromLabel} file`,
+    body:
+      from === 'stl'
+        ? `Drag in ASCII or binary .stl files and choose your source unit (mm, cm, m, or inches) if needed.`
+        : `Drag and drop .${from} files onto the converter. Dimensions and ${isFromCad ? 'face' : 'triangle'} counts are analyzed locally.`,
   },
   {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "3D Model File Converter",
-        "item": "https://3dmodelfileconverter.com"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": `${fromLabel} to ${toLabel}`,
-        "item": `https://3dmodelfileconverter.com/${pageSlug}`
-      }
-    ]
-  }
+    icon: '🔄',
+    ...step2ByTarget[to],
+  },
+  {
+    icon: '⚡',
+    ...step3ByCategory[routeCategory],
+  },
+  {
+    icon: '📦',
+    title: `Save your .${to} output`,
+    body: !isFromCad
+      ? `Preview the ${fromLabel} mesh in 3D, then download each .${to} file or bundle batch results into a ZIP.`
+      : `Download each converted .${to} file individually or package multi-file batch outputs into a ZIP archive.`,
+  },
 ];
 
-// Related conversions for internal linking (same source format, different targets)
+const featureList = [
+  `${fromLabel} to ${toLabel} conversion`,
+  isFromCad || isToCad ? 'OpenCASCADE WebAssembly CAD processing' : 'Web Worker polygon mesh processing',
+  ...(from === 'stl' ? ['Unit scale fallback selector (mm, cm, m, in)'] : []),
+  ...(isToCad && !isFromCad ? ['Automatic 20k-triangle mesh simplification option'] : []),
+  ...(!isFromCad ? ['Interactive 3D WebGL mesh preview'] : ['Automatic bounding-box dimension analysis']),
+  ...(to === '3mf' ? ['Millimeter unit OPC ZIP packaging'] : []),
+  '100% client-side with zero uploads',
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': `${pageUrl}#webapp`,
+    name: `${fromLabel} to ${toLabel} Converter`,
+    url: pageUrl,
+    description,
+    image: OG_IMAGE_URL,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (browser-based)',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    browserRequirements: 'Requires a modern browser with WebAssembly support',
+    featureList,
+    isPartOf: {
+      '@id': WEBSITE_ID,
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: homeUrl,
+    },
+    provider: {
+      '@id': ORGANIZATION_ID,
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: homeUrl,
+    },
+  },
+  buildBreadcrumbSchema([
+    { name: SITE_SHORT_NAME, path: '/' },
+    { name: `${fromLabel} to ${toLabel}`, path: `/${pageSlug}` },
+  ]),
+  ...(faqs.length > 0
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          '@id': `${pageUrl}#faq`,
+          mainEntity: faqs.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: stripHtml(item.answerHtml),
+            },
+          })),
+        },
+      ]
+    : []),
+];
+
+const targetSnippet: Record<string, string> = {
+  stl: 'for 3D-printing slicers and rapid prototyping',
+  obj: 'for Blender, Maya, and rendering pipelines',
+  step: 'for SolidWorks, Fusion 360, and CAD inspection',
+  '3mf': 'for millimeter-scaled 3MF print packages',
+  glb: 'for Three.js, AR viewers, and web delivery',
+};
+
 const relatedFromSame = CONVERSIONS
   .filter(c => c.from === from && c.to !== to)
   .map(c => ({ from: c.from, to: c.to, slug: slug(c.from, c.to) }));
 
-// Reverse conversion (if it exists)
 const reverseSlug = slug(to, from);
 const hasReverse = CONVERSIONS.some(c => c.from === to && c.to === from);
+
+const keywordsMeta = seo
+  ? [
+      seo.primaryKeyword,
+      ...seo.supportingKeywords,
+      `${fromLabel.toLowerCase()} to ${toLabel.toLowerCase()} converter online`,
+    ].join(', ')
+  : `${fromLabel.toLowerCase()} to ${toLabel.toLowerCase()}, ${fromLabel.toLowerCase()} to ${toLabel.toLowerCase()} converter`;
+
+const ogImageAlt = `${h1Text}: Browser-based ${fromLabel} to ${toLabel} conversion`;
+const articleVariant = routeIndex % 4;
 ---
 
 <Layout
   title={title}
   description={description}
   canonicalPath={`/${pageSlug}`}
-  ogTitle={`${fromLabel} to ${toLabel} Converter — Free Online Tool`}
+  ogTitle={seo?.title ?? `${fromLabel} to ${toLabel} Converter | Free Online`}
   ogDescription={description}
+  ogImageAlt={ogImageAlt}
+  keywords={keywordsMeta}
   structuredData={structuredData}
 >
-  <section class="py-16 sm:py-20">
+  <section class="py-10 sm:py-20">
     <!-- Breadcrumb Navigation -->
-    <nav aria-label="Breadcrumb" class="max-w-[800px] mx-auto px-4 sm:px-6 mb-8">
-      <ol class="flex items-center gap-1.5 text-[13px] text-mute font-medium" itemscope itemtype="https://schema.org/BreadcrumbList">
-        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <a href="/" itemprop="item" class="hover:text-ink transition-colors">
-            <span itemprop="name">3D Converter</span>
+    <nav aria-label="Breadcrumb" class="max-w-[800px] mx-auto px-4 sm:px-6 mb-5 sm:mb-8">
+      <ol class="flex items-center gap-1.5 text-[13px] text-mute font-medium">
+        <li>
+          <a href="/" class="hover:text-ink transition-colors">
+            {SITE_SHORT_NAME}
           </a>
-          <meta itemprop="position" content="1" />
         </li>
         <li aria-hidden="true" class="text-faint">/</li>
-        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <span itemprop="name" class="text-ink">{fromLabel} to {toLabel}</span>
-          <meta itemprop="position" content="2" />
+        <li aria-current="page" class="text-ink">
+          {fromLabel} to {toLabel}
         </li>
       </ol>
     </nav>
 
     <!-- Hero -->
-    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-12">
-      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-4 tracking-wide">
-        Free · Private · In-Browser
+    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-8 sm:mb-12">
+      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3 sm:mb-4 tracking-wide">
+        {eyebrowByCategory[routeCategory]}
       </p>
-      <h1 class="text-[32px] sm:text-[48px] font-semibold leading-[1] tracking-[-2.4px] text-ink mb-4">
+      <h1 class="text-[28px] sm:text-[48px] font-semibold leading-[1.08] sm:leading-[1] tracking-[-1px] sm:tracking-[-2.4px] text-ink mb-3 sm:mb-4">
         {h1Text}
       </h1>
-      <p class="text-[16px] leading-6 text-body max-w-[600px] mx-auto">
+      <p class="text-[15px] sm:text-[16px] leading-6 text-body max-w-[600px] mx-auto">
         {h1Sub}
       </p>
     </div>
@@ -127,112 +275,212 @@ const hasReverse = CONVERSIONS.some(c => c.from === to && c.to === from);
   </section>
 
   <!-- How it works -->
-  <section class="py-16 border-t border-hairline">
+  <section class="py-10 sm:py-16 border-t border-hairline">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
-      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-8 text-center tracking-wide">
-        How it works
-      </p>
+      <h2 class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-8 text-center tracking-wide">
+        {fromLabel} to {toLabel} Workflow
+      </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">📁</div>
-          <h3 class="text-[14px] font-semibold text-ink mb-1">Drop your {fromLabel} file</h3>
-          <p class="text-[14px] leading-5 text-body">
-            Drag and drop your .{from} file onto the converter. Format is detected automatically.
-          </p>
-        </div>
-        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">🔄</div>
-          <h3 class="text-[14px] font-semibold text-ink mb-1">{toLabel} is pre-selected</h3>
-          <p class="text-[14px] leading-5 text-body">
-            The output format is set to {toLabel} for you. We flag lossy conversions so there are no surprises.
-          </p>
-        </div>
-        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">⚡</div>
-          <h3 class="text-[14px] font-semibold text-ink mb-1">Convert instantly</h3>
-          <p class="text-[14px] leading-5 text-body">
-            Everything runs in Web Workers on your device. Nothing is uploaded to a server — ever.
-          </p>
-        </div>
-        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">📦</div>
-          <h3 class="text-[14px] font-semibold text-ink mb-1">Download your .{to === '3mf' ? '3mf' : to} file</h3>
-          <p class="text-[14px] leading-5 text-body">
-            Get each converted file individually or download all results as a ZIP archive.
-          </p>
-        </div>
+        {howItWorksSteps.map((step) => (
+          <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+            <div class="text-[24px] mb-3" aria-hidden="true">{step.icon}</div>
+            <h3 class="text-[14px] font-semibold text-ink mb-1">{step.title}</h3>
+            <p class="text-[14px] leading-5 text-body">
+              {step.body}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- Unique SEO Content Section -->
+  <!-- Unique SEO Content Section (varied visual rhythm per route) -->
   {seo && (
-    <section class="py-16 border-t border-hairline">
+    <section class="py-10 sm:py-16 border-t border-hairline">
       <div class="max-w-[860px] mx-auto px-4 sm:px-6">
         <article class="space-y-10">
 
-          <!-- Intro Section -->
-          <div>
-            <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">
-              {seo.introHeading}
-            </h2>
-            {seo.introText.split('\n\n').map((paragraph: string) => (
-              <p class="text-[15px] leading-7 text-body mb-4">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {articleVariant === 0 && (
+            <>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.introHeading}</h2>
+                {seo.introText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
+                <h2 class="text-[20px] sm:text-[24px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.howItWorksHeading}</h2>
+                {seo.howItWorksText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[14px] sm:text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.formatNotesHeading}</h2>
+                {seo.formatNotesText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
+                <h2 class="text-[20px] sm:text-[24px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.useCasesHeading}</h2>
+                {seo.useCasesText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[14px] sm:text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+            </>
+          )}
 
-          <!-- How It Works (Technical) -->
-          <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
-            <h2 class="text-[20px] sm:text-[24px] font-semibold text-ink mb-4 tracking-[-0.5px]">
-              {seo.howItWorksHeading}
-            </h2>
-            {seo.howItWorksText.split('\n\n').map((paragraph: string) => (
-              <p class="text-[14px] sm:text-[15px] leading-7 text-body mb-4">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {articleVariant === 1 && (
+            <>
+              <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.introHeading}</h2>
+                {seo.introText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.formatNotesHeading}</h2>
+                {seo.formatNotesText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
+                <h2 class="text-[20px] sm:text-[24px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.howItWorksHeading}</h2>
+                {seo.howItWorksText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[14px] sm:text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.useCasesHeading}</h2>
+                {seo.useCasesText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+            </>
+          )}
 
-          <!-- Format Notes (Unique per page) -->
-          <div>
-            <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">
-              {seo.formatNotesHeading}
-            </h2>
-            {seo.formatNotesText.split('\n\n').map((paragraph: string) => (
-              <p class="text-[15px] leading-7 text-body mb-4">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {articleVariant === 2 && (
+            <>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.introHeading}</h2>
+                {seo.introText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+                  <h2 class="text-[19px] font-semibold text-ink mb-3 tracking-[-0.4px]">{seo.howItWorksHeading}</h2>
+                  {seo.howItWorksText.split('\n\n').map((paragraph: string) => (
+                    <p class="text-[14px] leading-6 text-body mb-3" set:html={paragraph} />
+                  ))}
+                </div>
+                <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+                  <h2 class="text-[19px] font-semibold text-ink mb-3 tracking-[-0.4px]">{seo.formatNotesHeading}</h2>
+                  {seo.formatNotesText.split('\n\n').map((paragraph: string) => (
+                    <p class="text-[14px] leading-6 text-body mb-3" set:html={paragraph} />
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.useCasesHeading}</h2>
+                {seo.useCasesText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+            </>
+          )}
 
-          <!-- Use Cases -->
-          <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
-            <h2 class="text-[20px] sm:text-[24px] font-semibold text-ink mb-4 tracking-[-0.5px]">
-              {seo.useCasesHeading}
-            </h2>
-            {seo.useCasesText.split('\n\n').map((paragraph: string) => (
-              <p class="text-[14px] sm:text-[15px] leading-7 text-body mb-4">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {articleVariant === 3 && (
+            <>
+              <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8">
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.introHeading}</h2>
+                {seo.introText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div>
+                <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-4 tracking-[-0.5px]">{seo.howItWorksHeading}</h2>
+                {seo.howItWorksText.split('\n\n').map((paragraph: string) => (
+                  <p class="text-[15px] leading-7 text-body mb-4" set:html={paragraph} />
+                ))}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+                  <h2 class="text-[19px] font-semibold text-ink mb-3 tracking-[-0.4px]">{seo.formatNotesHeading}</h2>
+                  {seo.formatNotesText.split('\n\n').map((paragraph: string) => (
+                    <p class="text-[14px] leading-6 text-body mb-3" set:html={paragraph} />
+                  ))}
+                </div>
+                <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+                  <h2 class="text-[19px] font-semibold text-ink mb-3 tracking-[-0.4px]">{seo.useCasesHeading}</h2>
+                  {seo.useCasesText.split('\n\n').map((paragraph: string) => (
+                    <p class="text-[14px] leading-6 text-body mb-3" set:html={paragraph} />
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
 
         </article>
       </div>
     </section>
   )}
 
+  <!-- Frequently Asked Questions -->
+  {faqs.length > 0 && (
+    <section id="faq" aria-labelledby="faq-heading" class="py-10 sm:py-16 border-t border-hairline">
+      <div class="max-w-[860px] mx-auto px-4 sm:px-6">
+        <div class="mb-6 sm:mb-8">
+          <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3 tracking-wide">
+            FAQ
+          </p>
+          <h2 id="faq-heading" class="text-[22px] sm:text-[26px] font-semibold text-ink tracking-[-0.5px]">
+            {fromLabel} to {toLabel} Frequently Asked Questions
+          </h2>
+        </div>
+
+        <div class="bg-canvas-elevated border border-hairline rounded-md divide-y divide-hairline">
+          {faqs.map((item, index) => (
+            <details class="group" open={index === 0}>
+              <summary class="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-6 sm:py-5 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-left focus-visible:outline-2 focus-visible:outline-link focus-visible:-outline-offset-2">
+                <h3 class="text-[15px] sm:text-[16px] font-semibold leading-6 text-ink">
+                  {item.question}
+                </h3>
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 w-7 h-7 rounded-full border border-hairline bg-canvas flex items-center justify-center text-mute group-hover:text-ink group-hover:border-ink/20 transition-colors"
+                >
+                  <svg
+                    class="w-3.5 h-3.5 transition-transform duration-200 group-open:rotate-180"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </span>
+              </summary>
+              <div class="px-5 pb-5 sm:px-6 sm:pb-6">
+                <p
+                  class="text-[14px] sm:text-[15px] leading-6 sm:leading-7 text-body [&_strong]:font-semibold [&_strong]:text-ink [&_code]:font-mono [&_code]:text-[0.92em] [&_code]:text-ink [&_a]:text-link [&_a:hover]:underline"
+                  set:html={item.answerHtml}
+                />
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
   <!-- Related Conversions (Internal Linking) -->
-  <section class="py-16 border-t border-hairline">
+  <section class="py-10 sm:py-16 border-t border-hairline">
     <div class="max-w-[860px] mx-auto px-4 sm:px-6">
       <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-6 tracking-[-0.5px] text-center">
-        Related Conversions
+        Other {fromLabel} & Reverse Conversions
       </h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Reverse conversion */}
         {hasReverse && (
           <a
             href={`/${reverseSlug}`}
@@ -242,12 +490,11 @@ const hasReverse = CONVERSIONS.some(c => c.from === to && c.to === from);
               {toLabel} to {fromLabel} Converter
             </span>
             <span class="block text-[13px] leading-5 text-mute mt-1">
-              Need the reverse? Convert {toLabel} files back to {fromLabel} format.
+              Reverse direction: export {toLabel} models back to {fromLabel} {targetSnippet[from] || ''}.
             </span>
           </a>
         )}
 
-        {/* Other conversions from the same source format */}
         {relatedFromSame.map(({ from: rFrom, to: rTo, slug: rSlug }) => (
           <a
             href={`/${rSlug}`}
@@ -257,7 +504,7 @@ const hasReverse = CONVERSIONS.some(c => c.from === to && c.to === from);
               {FORMATS[rFrom]} to {FORMATS[rTo]} Converter
             </span>
             <span class="block text-[13px] leading-5 text-mute mt-1">
-              Convert {FORMATS[rFrom]} files to {FORMATS[rTo]} format instead.
+              Export {FORMATS[rFrom]} files as {FORMATS[rTo]} {targetSnippet[rTo] || ''}.
             </span>
           </a>
         ))}
@@ -267,7 +514,7 @@ const hasReverse = CONVERSIONS.some(c => c.from === to && c.to === from);
       <div class="text-center mt-8">
         <a
           href="/"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-pill bg-ink text-white text-[14px] font-medium hover:opacity-90 transition-opacity"
+          class="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-3 rounded-pill bg-ink text-on-ink text-[14px] font-medium hover:opacity-90 transition-opacity"
         >
           <span>All Conversions</span>
           <span aria-hidden="true">→</span>

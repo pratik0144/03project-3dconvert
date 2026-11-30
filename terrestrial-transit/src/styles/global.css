@@ -1,8 +1,10 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Colors */
   --color-ink: #171717;
+  --color-on-ink: #ffffff;
   --color-body: #4d4d4d;
   --color-mute: #8f8f8f;
   --color-faint: #a1a1a1;
@@ -54,11 +56,51 @@
 
 /* Base styles */
 html {
+  color-scheme: light;
   background-color: var(--color-canvas);
   color: var(--color-body);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-ink: #f0f2f4;
+  --color-on-ink: #1b1d1e;
+  --color-body: #b8bec4;
+  --color-mute: #889098;
+  --color-faint: #687078;
+  --color-hairline: #323639;
+  --color-hairline-soft: #2b2e31;
+  --color-canvas: #1b1d1e;
+  --color-canvas-elevated: #232628;
+  --color-link: #3b9eff;
+  --color-link-deep: #60b2ff;
+  --color-error: #ff5c5c;
+  --color-error-deep: #ff7a7a;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2d12;
+  --color-success: #34d399;
+  --color-success-soft: #132f25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+    transition-duration: 350ms !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  html.theme-transitioning [data-theme-toggle],
+  html.theme-transitioning [data-theme-toggle] * {
+    transition-property: transform, opacity, background-color, border-color, color, fill, stroke !important;
+    transition-duration: 350ms !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
 }
 
 body {

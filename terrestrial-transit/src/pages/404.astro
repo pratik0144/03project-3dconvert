@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const pageTitle = 'Page Not Found | 3D Model File Converter';
+const pageDescription =
+  'The page you requested could not be found. Return to 3D Model File Converter to convert STL, OBJ, STEP, 3MF, GLB, and IGES files privately in your browser.';
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/404"
+  noindex={true}
+>
+  <section class="py-10 sm:py-20">
+    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-8 sm:mb-12">
+      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3 sm:mb-4 tracking-wide">
+        Error 404 · Page Not Found
+      </p>
+      <h1 class="text-[32px] sm:text-[48px] font-semibold leading-[1.05] sm:leading-[1] tracking-[-1px] sm:tracking-[-2.4px] text-ink mb-4">
+        Page Not Found
+      </h1>
+      <p class="text-[15px] sm:text-[16px] leading-6 text-body max-w-[560px] mx-auto mb-8">
+        The URL you followed does not match any converter or guide on this site. Choose a supported 3D conversion below or return to the main converter.
+      </p>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+        <a
+          href="/"
+          class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-3 rounded-pill bg-ink text-on-ink text-[14px] font-medium hover:opacity-90 transition-opacity"
+        >
+          <span>Open 3D Model Converter</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <button
+          id="go-back-btn"
+          type="button"
+          class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-3 rounded-pill border border-hairline bg-canvas-elevated hover:bg-hairline-soft text-ink text-[14px] font-medium transition-colors cursor-pointer"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Go Back</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-[860px] mx-auto px-4 sm:px-6">
+      <h2 class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-6 text-center tracking-wide">
+        Popular 3D Converters
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <a href="/stl-to-obj" class="bg-canvas-elevated border border-hairline rounded-md p-5 hover:border-ink/20 transition-colors block">
+          <span class="text-[14px] font-semibold text-ink block">STL to OBJ Converter</span>
+          <span class="text-[13px] text-mute mt-1 block">Convert stereolithography meshes to Wavefront OBJ.</span>
+        </a>
+        <a href="/step-to-stl" class="bg-canvas-elevated border border-hairline rounded-md p-5 hover:border-ink/20 transition-colors block">
+          <span class="text-[14px] font-semibold text-ink block">STEP to STL Converter</span>
+          <span class="text-[13px] text-mute mt-1 block">Tessellate ISO 10303 CAD solids for 3D printing.</span>
+        </a>
+        <a href="/obj-to-glb" class="bg-canvas-elevated border border-hairline rounded-md p-5 hover:border-ink/20 transition-colors block">
+          <span class="text-[14px] font-semibold text-ink block">OBJ to GLB Converter</span>
+          <span class="text-[13px] text-mute mt-1 block">Export web-ready glTF binary models for Three.js & AR.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var backBtn = document.getElementById('go-back-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.href = '/';
+          }
+        });
+      }
+    })();
+  </script>
+</Layout>

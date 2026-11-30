@@ -363,7 +363,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
   return (
     <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6">
       {/* USP badges */}
-      <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-8">
         {[
           { icon: '∞', label: 'Unlimited conversions' },
           { icon: '⚡', label: 'Instant' },
@@ -372,7 +372,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
         ].map(({ icon, label }) => (
           <span
             key={label}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-canvas-elevated border border-hairline text-[12px] leading-4 font-medium text-body"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-pill bg-canvas-elevated border border-hairline text-[11px] sm:text-[12px] leading-4 font-medium text-body"
           >
             <span aria-hidden="true">{icon}</span>
             {label}
@@ -391,10 +391,10 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click(); }}
         className={`
           relative rounded-md border-2 border-dashed transition-all duration-200 cursor-pointer
-          flex flex-col items-center justify-center text-center
-          ${hasFiles ? 'py-8' : 'py-16 sm:py-20'}
+          flex flex-col items-center justify-center text-center px-4
+          ${hasFiles ? 'py-6 sm:py-8' : 'py-12 sm:py-20'}
           ${isDragging
-            ? 'border-link bg-[#d3e5ff]/20'
+            ? 'border-link bg-link/10'
             : 'border-hairline hover:border-mute bg-canvas-elevated'
           }
         `}
@@ -429,17 +429,17 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
       {hasFiles && (
         <div className="mt-6 space-y-4">
           {/* Controls row */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
             {/* Output format selector */}
-            <div className="flex items-center gap-2">
-              <label className="font-mono text-[12px] font-medium leading-4 uppercase text-mute" htmlFor="output-format">
+            <div className="flex items-center justify-between sm:justify-start gap-2">
+              <label className="font-mono text-[12px] font-medium leading-4 uppercase text-mute shrink-0" htmlFor="output-format">
                 Convert to
               </label>
               <select
                 id="output-format"
                 value={outputFormat || ''}
                 onChange={(e) => setOutputFormat(e.target.value as FormatId)}
-                className="bg-canvas-elevated border border-hairline rounded-sm px-3 py-1.5 text-[14px] leading-5 text-ink focus:outline-none focus:ring-2 focus:ring-link"
+                className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 bg-canvas-elevated border border-hairline rounded-sm px-3 py-1.5 text-[16px] sm:text-[14px] leading-5 text-ink focus:outline-none focus:ring-2 focus:ring-link"
               >
                 <option value="" disabled>Select format…</option>
                 {compatibleOutputs.map(({ format, route }) => (
@@ -453,15 +453,15 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
 
             {/* Default Unit fallback selector (for STL) */}
             {showUnitSelector && (
-              <div className="flex items-center gap-2">
-                <label className="font-mono text-[12px] font-medium leading-4 uppercase text-mute" htmlFor="unit-scale">
+              <div className="flex items-center justify-between sm:justify-start gap-2">
+                <label className="font-mono text-[12px] font-medium leading-4 uppercase text-mute shrink-0" htmlFor="unit-scale">
                   Default Unit
                 </label>
                 <select
                   id="unit-scale"
                   value={unitScale}
                   onChange={(e) => setUnitScale(e.target.value as UnitScale)}
-                  className="bg-canvas-elevated border border-hairline rounded-sm px-3 py-1.5 text-[14px] leading-5 text-ink focus:outline-none focus:ring-2 focus:ring-link"
+                  className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 bg-canvas-elevated border border-hairline rounded-sm px-3 py-1.5 text-[16px] sm:text-[14px] leading-5 text-ink focus:outline-none focus:ring-2 focus:ring-link"
                 >
                   {Object.entries(UNIT_SCALES).map(([key, { label }]) => (
                     <option key={key} value={key}>{label}</option>
@@ -471,20 +471,20 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
             )}
 
             {/* Spacer */}
-            <div className="flex-1" />
+            <div className="hidden sm:block sm:flex-1" />
 
             {/* Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={clearAll}
-                className="px-3 py-1.5 rounded-pill bg-canvas-elevated border border-hairline text-[14px] font-medium text-ink hover:bg-hairline-soft transition-colors"
+                className="min-h-[40px] sm:min-h-0 px-4 sm:px-3 py-1.5 rounded-pill bg-canvas-elevated border border-hairline text-[14px] font-medium text-ink hover:bg-hairline-soft transition-colors"
               >
                 Clear all
               </button>
               <button
                 onClick={convertAll}
                 disabled={!outputFormat || isConverting || files.length === 0}
-                className="px-4 py-1.5 rounded-pill bg-ink text-white text-[14px] font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-4 py-1.5 rounded-pill bg-ink text-on-ink text-[14px] font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isConverting ? 'Converting…' : `Convert ${files.length} file${files.length > 1 ? 's' : ''}`}
               </button>
@@ -549,7 +549,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                             <button
                               type="button"
                               onClick={() => toggleAdjusting(job.id)}
-                              className="text-[11px] font-mono text-link hover:underline inline-flex items-center gap-1"
+                              className="text-[12px] sm:text-[11px] font-mono text-link hover:underline inline-flex items-center gap-1 py-1 px-1 sm:py-0 sm:px-0"
                             >
                               {job.isAdjusting ? 'Close' : (scaled ? 'Edit Scale' : 'Adjust Dimensions')}
                             </button>
@@ -587,13 +587,13 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                     </div>
 
                     {/* Right: Actions & Status */}
-                    <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t border-hairline sm:border-t-0">
                       {/* Preview toggle */}
                       {job.inputFormat !== 'step' && job.inputFormat !== 'iges' && (
                         <button
                           onClick={() => setPreviewFileId(previewFileId === job.id ? null : job.id)}
-                          className={`shrink-0 text-[12px] leading-4 font-mono uppercase transition-colors ${
-                            previewFileId === job.id ? 'text-link' : 'text-mute hover:text-ink'
+                          className={`shrink-0 inline-flex items-center gap-1.5 px-2 sm:px-1.5 py-1.5 rounded-sm text-[12px] leading-4 font-mono uppercase transition-colors ${
+                            previewFileId === job.id ? 'text-link bg-link/10 sm:bg-transparent' : 'text-mute hover:text-ink'
                           }`}
                           aria-label={`Preview ${job.file.name}`}
                           title="Preview 3D Model"
@@ -602,11 +602,12 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                           </svg>
+                          <span className="sm:hidden">Preview</span>
                         </button>
                       )}
 
                       {/* Status */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 ml-auto sm:ml-0">
                         {job.status === 'queued' && (
                           <span className="text-[12px] leading-4 text-mute font-mono uppercase">Queued</span>
                         )}
@@ -619,7 +620,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                         {job.status === 'done' && (
                           <button
                             onClick={(e) => { e.stopPropagation(); downloadFile(job); }}
-                            className="text-[12px] leading-4 text-link font-mono uppercase hover:underline flex items-center gap-1"
+                            className="text-[12px] leading-4 text-link font-mono uppercase hover:underline flex items-center gap-1 py-1.5 px-1"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -637,7 +638,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                       {/* Remove button */}
                       <button
                         onClick={() => removeFile(job.id)}
-                        className="w-6 h-6 flex items-center justify-center rounded-full text-mute hover:text-ink hover:bg-hairline-soft transition-colors"
+                        className="w-8 h-8 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-mute hover:text-ink hover:bg-hairline-soft transition-colors text-[16px] sm:text-[14px]"
                         aria-label={`Remove ${job.file.name}`}
                       >
                         ×
@@ -655,13 +656,13 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                             (Original: {formatDim(job.analysis.dimensions.x)} × {formatDim(job.analysis.dimensions.y)} × {formatDim(job.analysis.dimensions.z)} mm)
                           </span>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <label className="flex items-center gap-1.5 text-[12px] text-body cursor-pointer select-none">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="flex items-center gap-1.5 text-[12px] text-body cursor-pointer select-none py-1 sm:py-0">
                             <input
                               type="checkbox"
                               checked={job.uniformScale ?? true}
                               onChange={() => toggleUniformScale(job.id)}
-                              className="rounded border-hairline text-link focus:ring-link w-3.5 h-3.5"
+                              className="rounded border-hairline text-link focus:ring-link w-4 h-4 sm:w-3.5 sm:h-3.5"
                             />
                             <span>Lock aspect ratio</span>
                           </label>
@@ -669,7 +670,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                             <button
                               type="button"
                               onClick={() => resetDimensions(job.id)}
-                              className="text-[11px] font-mono text-error hover:underline"
+                              className="text-[12px] sm:text-[11px] font-mono text-error hover:underline py-1 px-1.5 sm:py-0 sm:px-0"
                             >
                               Reset
                             </button>
@@ -677,7 +678,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                           <button
                             type="button"
                             onClick={() => toggleAdjusting(job.id)}
-                            className="text-[11px] font-mono px-2 py-0.5 rounded bg-canvas-elevated border border-hairline text-ink hover:bg-hairline-soft"
+                            className="text-[12px] sm:text-[11px] font-mono px-2.5 py-1 sm:px-2 sm:py-0.5 rounded bg-canvas-elevated border border-hairline text-ink hover:bg-hairline-soft ml-auto sm:ml-0"
                           >
                             Done
                           </button>
@@ -701,9 +702,9 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                               key={preset.label}
                               type="button"
                               onClick={() => applyScalePreset(job.id, preset.factor)}
-                              className={`px-2 py-0.5 rounded-sm text-[11px] font-mono border transition-colors ${
+                              className={`px-2.5 py-1.5 sm:px-2 sm:py-0.5 rounded-sm text-[11px] font-mono border transition-colors ${
                                 isCurrent
-                                  ? 'bg-ink text-white border-ink'
+                                  ? 'bg-ink text-on-ink border-ink'
                                   : 'bg-canvas-elevated border-hairline text-body hover:bg-hairline-soft'
                               }`}
                             >
@@ -723,9 +724,9 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                               step="any"
                               value={formatInputVal(currentDim.x)}
                               onChange={(e) => updateDimension(job.id, 'x', parseFloat(e.target.value))}
-                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1 text-[13px] font-mono text-ink pr-8 focus:outline-none focus:ring-1 focus:ring-link"
+                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-[13px] font-mono text-ink pr-9 focus:outline-none focus:ring-1 focus:ring-link"
                             />
-                            <span className="absolute right-2 top-1.5 text-[11px] font-mono text-mute">mm</span>
+                            <span className="absolute right-2 top-2.5 sm:top-1.5 text-[11px] font-mono text-mute">mm</span>
                           </div>
                         </div>
 
@@ -737,9 +738,9 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                               step="any"
                               value={formatInputVal(currentDim.y)}
                               onChange={(e) => updateDimension(job.id, 'y', parseFloat(e.target.value))}
-                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1 text-[13px] font-mono text-ink pr-8 focus:outline-none focus:ring-1 focus:ring-link"
+                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-[13px] font-mono text-ink pr-9 focus:outline-none focus:ring-1 focus:ring-link"
                             />
-                            <span className="absolute right-2 top-1.5 text-[11px] font-mono text-mute">mm</span>
+                            <span className="absolute right-2 top-2.5 sm:top-1.5 text-[11px] font-mono text-mute">mm</span>
                           </div>
                         </div>
 
@@ -751,9 +752,9 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                               step="any"
                               value={formatInputVal(currentDim.z)}
                               onChange={(e) => updateDimension(job.id, 'z', parseFloat(e.target.value))}
-                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1 text-[13px] font-mono text-ink pr-8 focus:outline-none focus:ring-1 focus:ring-link"
+                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-[13px] font-mono text-ink pr-9 focus:outline-none focus:ring-1 focus:ring-link"
                             />
-                            <span className="absolute right-2 top-1.5 text-[11px] font-mono text-mute">mm</span>
+                            <span className="absolute right-2 top-2.5 sm:top-1.5 text-[11px] font-mono text-mute">mm</span>
                           </div>
                         </div>
 
@@ -765,9 +766,9 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
                               step="any"
                               value={formatInputVal(job.scaleMultiplier || 1)}
                               onChange={(e) => applyScalePreset(job.id, parseFloat(e.target.value))}
-                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1 text-[13px] font-mono text-ink pr-6 focus:outline-none focus:ring-1 focus:ring-link"
+                              className="w-full bg-canvas-elevated border border-hairline rounded-sm px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-[13px] font-mono text-ink pr-7 focus:outline-none focus:ring-1 focus:ring-link"
                             />
-                            <span className="absolute right-2 top-1.5 text-[11px] font-mono text-mute">×</span>
+                            <span className="absolute right-2 top-2.5 sm:top-1.5 text-[11px] font-mono text-mute">×</span>
                           </div>
                         </div>
                       </div>
@@ -776,8 +777,8 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
 
                   {/* 3D Preview panel */}
                   {previewFileId === job.id && (
-                    <div className="px-4 py-4">
-                      <div className="h-[300px]">
+                    <div className="px-3 py-3 sm:px-4 sm:py-4">
+                      <div className="h-[240px] sm:h-[300px]">
                         <Suspense fallback={
                           <div className="w-full h-full flex items-center justify-center bg-canvas-elevated border border-hairline rounded-md">
                             <div className="flex items-center gap-2 text-[12px] text-mute font-mono">
@@ -800,9 +801,9 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
           {files.some(f => f.status === 'failed') && (
             <div className="space-y-2">
               {files.filter(f => f.status === 'failed').map(f => (
-                <div key={f.id} className="p-3 rounded-md bg-[#ee0000]/5 border border-[#ee0000]/20 text-[13px] leading-5">
+                <div key={f.id} className="p-3 rounded-md bg-error/10 border border-error/25 text-[13px] leading-5">
                   <span className="font-medium text-error">{f.file.name}:</span>{' '}
-                  <span className="text-[#c50000]">{f.error || 'Unknown error'}</span>
+                  <span className="text-error-deep">{f.error || 'Unknown error'}</span>
                 </div>
               ))}
             </div>
@@ -813,7 +814,7 @@ export default function Converter({ defaultFrom, defaultTo }: ConverterProps) {
             <div className="flex items-center justify-center pt-2">
               <button
                 onClick={downloadAll}
-                className="px-6 py-2.5 rounded-pill bg-ink text-white text-[16px] font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
+                className="px-6 py-2.5 rounded-pill bg-ink text-on-ink text-[16px] font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />

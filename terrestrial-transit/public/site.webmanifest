@@ -1,6 +1,8 @@
 {
-  "name": "3d model file converter",
-  "short_name": "3d file converter",
+  "name": "3D Model File Converter",
+  "short_name": "3D Converter",
+  "description": "Free browser-based 3D model file converter. Convert between STL, OBJ, STEP, 3MF, GLB, and IGES instantly. 100% private with no uploads required.",
+  "start_url": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

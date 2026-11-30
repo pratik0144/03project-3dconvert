@@ -1,0 +1,565 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seo';
+
+const pageTitle = 'Why Choose Us | Free & Private 3D Model Converter';
+const pageDescription =
+  'Discover why 3D Model File Converter is different: 100% private in-browser processing, unlimited batch conversions, free 3D viewing, and zero file limits.';
+
+const structuredData = [
+  buildWebPageSchema({
+    type: 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    canonicalPath: '/more-info',
+    aboutApp: true,
+  }),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'More Info', path: '/more-info' },
+  ]),
+];
+
+const comparisonRows = [
+  {
+    feature: 'File Privacy & Data Security',
+    oursTitle: '✓ 100% On-Device',
+    oursDesc: 'Files never uploaded to any remote server',
+    theirsTone: 'rose',
+    theirsTitle: '✕ Uploaded to Cloud',
+    theirsDesc: 'Stored on 3rd-party servers, potential IP leak',
+  },
+  {
+    feature: 'Batch Conversions',
+    oursTitle: '✓ Unlimited Simultaneous',
+    oursDesc: 'Convert multiple files with single ZIP download',
+    theirsTone: 'rose',
+    theirsTitle: '✕ Limited or Paywalled',
+    theirsDesc: 'Often capped at 2 to 5 files unless paid',
+  },
+  {
+    feature: 'Interactive 3D Mesh Preview',
+    oursTitle: '✓ Real-time WebGL Viewer',
+    oursDesc: 'Inspect mesh geometry, scale & dimensions before export',
+    theirsTone: 'rose',
+    theirsTitle: '✕ Blind Download Only',
+    theirsDesc: 'No way to preview model without external CAD software',
+  },
+  {
+    feature: 'Cost & Subscriptions',
+    oursTitle: '✓ 100% Free Forever',
+    oursDesc: 'No credits, subscriptions, or hidden charges',
+    theirsTone: 'amber',
+    theirsTitle: '⚠ Freemium Paywalls',
+    theirsDesc: '$10–$30/mo subscription for standard file sizes',
+  },
+  {
+    feature: 'Account & Personal Data',
+    oursTitle: '✓ Zero Sign-Up Required',
+    oursDesc: 'No email capture, no passwords, no spam',
+    theirsTone: 'rose',
+    theirsTitle: '✕ Mandatory Registration',
+    theirsDesc: 'Forces email collection to download completed files',
+  },
+  {
+    feature: 'Processing Speed',
+    oursTitle: '✓ Instant Local Execution',
+    oursDesc: 'No upload/download wait time; local browser CPU speed',
+    theirsTone: 'rose',
+    theirsTitle: '✕ High Server Queue Delays',
+    theirsDesc: 'Slow internet upload times + shared server queues',
+  },
+  {
+    feature: 'Supported Industrial CAD',
+    oursTitle: '✓ STEP & IGES B-Rep Solids',
+    oursDesc: 'OpenCASCADE CAD kernel inside WebAssembly',
+    theirsTone: 'amber',
+    theirsTitle: '⚠ Mesh-Only or Poor CAD',
+    theirsDesc: 'Often fails on complex boundary representation solids',
+  },
+] as const;
+
+const officialReferences = [
+  {
+    name: 'OpenCASCADE Technology',
+    role: 'Industrial B-Rep & NURBS CAD kernel',
+    url: 'https://dev.opencascade.org/',
+    domain: 'dev.opencascade.org',
+  },
+  {
+    name: 'OpenCascade.js',
+    role: 'WebAssembly port of OpenCASCADE for browsers',
+    url: 'https://ocjs.org/',
+    domain: 'ocjs.org',
+  },
+  {
+    name: 'Three.js',
+    role: 'WebGL 3D rendering, mesh loaders & exporters',
+    url: 'https://threejs.org/',
+    domain: 'threejs.org',
+  },
+  {
+    name: 'fflate',
+    role: 'High-speed client-side ZIP & DEFLATE engine',
+    url: 'https://github.com/101arrowz/fflate',
+    domain: 'github.com/101arrowz/fflate',
+  },
+  {
+    name: 'Khronos Group glTF',
+    role: 'Official glTF 2.0 / GLB runtime standard',
+    url: 'https://www.khronos.org/gltf/',
+    domain: 'khronos.org/gltf',
+  },
+  {
+    name: 'WebAssembly',
+    role: 'Portable binary execution format for web browsers',
+    url: 'https://webassembly.org/',
+    domain: 'webassembly.org',
+  },
+] as const;
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/more-info"
+  ogTitle="Why Choose 3D Model File Converter | Key Features & Advantages"
+  ogDescription={pageDescription}
+  ogImageAlt="Comparison of 3D Model File Converter vs traditional cloud conversion tools"
+  keywords="3d model file converter features, private 3d converter, client side 3d conversion, unlimited batch 3d converter, free 3d model viewer, online stl step obj converter"
+  structuredData={structuredData}
+>
+  <div class="py-10 sm:py-20">
+    <!-- Hero / Headline -->
+    <div class="text-center max-w-[840px] mx-auto px-4 sm:px-6 mb-10 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-pill bg-canvas-elevated border border-hairline mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-mono text-[12px] font-medium uppercase text-mute tracking-wide">
+          Product USPs & Advantages
+        </span>
+      </div>
+      <h1 class="text-[28px] sm:text-[48px] font-semibold leading-[1.08] sm:leading-[1.05] tracking-[-1px] sm:tracking-[-2px] text-ink mb-4">
+        The Smarter, 100% Private Way to Convert 3D Models
+      </h1>
+      <p class="text-[15px] sm:text-[18px] leading-6 sm:leading-7 text-body max-w-[660px] mx-auto">
+        Most online 3D converters treat your valuable CAD files like generic media by uploading them to cloud queues with file caps and paywalls. Here is how we engineered a superior alternative.
+      </p>
+    </div>
+
+    <!-- Quick At-a-Glance Highlights (4 Main USPs) -->
+    <div class="max-w-[1100px] mx-auto px-4 sm:px-6 mb-12 sm:mb-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- USP 1: 100% Private & On-Device -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 relative overflow-hidden group hover:border-ink/20 transition-colors">
+          <div class="w-10 h-10 rounded-md bg-canvas border border-hairline flex items-center justify-center text-[20px] mb-4" aria-hidden="true">
+            🔒
+          </div>
+          <span class="font-mono text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400 tracking-wider block mb-1">
+            Zero Uploads
+          </span>
+          <h2 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            100% Private & On-Device
+          </h2>
+          <p class="text-[13px] leading-5 text-body">
+            Your proprietary 3D scans and confidential CAD designs never leave your device. WebAssembly compiles engines directly into your browser's local memory.
+          </p>
+        </div>
+
+        <!-- USP 2: Unlimited Batch Conversions -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 relative overflow-hidden group hover:border-ink/20 transition-colors">
+          <div class="w-10 h-10 rounded-md bg-canvas border border-hairline flex items-center justify-center text-[20px] mb-4" aria-hidden="true">
+            ⚡
+          </div>
+          <span class="font-mono text-[11px] font-semibold uppercase text-link tracking-wider block mb-1">
+            No File Limits
+          </span>
+          <h2 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            Unlimited Batch Conversions
+          </h2>
+          <p class="text-[13px] leading-5 text-body">
+            Drop 1 or 50 files at once. Dedicated Web Workers process your conversions locally without server throttle, daily caps, or size restrictions.
+          </p>
+        </div>
+
+        <!-- USP 3: Free 3D Mesh Viewing -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 relative overflow-hidden group hover:border-ink/20 transition-colors">
+          <div class="w-10 h-10 rounded-md bg-canvas border border-hairline flex items-center justify-center text-[20px] mb-4" aria-hidden="true">
+            👁️
+          </div>
+          <span class="font-mono text-[11px] font-semibold uppercase text-violet-600 dark:text-violet-400 tracking-wider block mb-1">
+            Instant Inspection
+          </span>
+          <h2 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            Free 3D Mesh Viewing
+          </h2>
+          <p class="text-[13px] leading-5 text-body">
+            Inspect STL, OBJ, 3MF, and GLB models in real-time WebGL 3D before converting, and check bounding-box dimensions and triangle or face counts across all formats.
+          </p>
+        </div>
+
+        <!-- USP 4: No Login, Instant Speed -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 relative overflow-hidden group hover:border-ink/20 transition-colors">
+          <div class="w-10 h-10 rounded-md bg-canvas border border-hairline flex items-center justify-center text-[20px] mb-4" aria-hidden="true">
+            🚀
+          </div>
+          <span class="font-mono text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400 tracking-wider block mb-1">
+            Instant Access
+          </span>
+          <h2 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            No Sign-Up, Instant Speed
+          </h2>
+          <p class="text-[13px] leading-5 text-body">
+            No registration forms, no email collection, and no credit card gates. Conversions begin instantly without cloud network transfer bottlenecks.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Direct Side-by-Side Comparison Matrix -->
+    <div class="max-w-[1000px] mx-auto px-4 sm:px-6 mb-12 sm:mb-16">
+      <div class="text-center mb-6 sm:mb-8">
+        <h2 class="text-[22px] sm:text-[30px] font-semibold text-ink tracking-[-0.8px] mb-2">
+          How We Compare to Traditional Online Converters
+        </h2>
+        <p class="text-[14px] sm:text-[15px] text-body max-w-[580px] mx-auto">
+          See why engineers, 3D printing hobbyists, and game studios choose our browser-based tool over legacy cloud converters.
+        </p>
+      </div>
+
+      <!-- Mobile Card Comparison (zero horizontal scroll) -->
+      <div class="md:hidden space-y-3">
+        {comparisonRows.map((row) => (
+          <div class="bg-canvas-elevated border border-hairline rounded-md p-4 space-y-2.5">
+            <h3 class="text-[14px] font-semibold text-ink">{row.feature}</h3>
+            <div class="grid grid-cols-1 gap-2">
+              <div class="rounded-sm bg-emerald-500/5 border border-hairline p-2.5">
+                <span class="font-mono text-[10px] uppercase text-mute block mb-0.5">3D Model File Converter</span>
+                <span class="inline-flex items-center gap-1.5 text-[13px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {row.oursTitle}
+                </span>
+                <span class="block text-[12px] text-mute mt-0.5">{row.oursDesc}</span>
+              </div>
+              <div class="rounded-sm bg-canvas border border-hairline p-2.5">
+                <span class="font-mono text-[10px] uppercase text-mute block mb-0.5">Typical Cloud Converters</span>
+                <span
+                  class={`inline-flex items-center gap-1 text-[13px] font-medium ${
+                    row.theirsTone === 'amber'
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  {row.theirsTitle}
+                </span>
+                <span class="block text-[12px] text-mute mt-0.5">{row.theirsDesc}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Desktop Table Comparison -->
+      <div class="hidden md:block overflow-x-auto border border-hairline rounded-md bg-canvas-elevated">
+        <table class="w-full text-left text-[14px] border-collapse">
+          <thead>
+            <tr class="border-b border-hairline bg-canvas">
+              <th class="p-4 sm:p-5 font-mono text-[12px] uppercase text-mute font-semibold">Feature / Capability</th>
+              <th class="p-4 sm:p-5 font-semibold text-ink bg-emerald-500/5 border-x border-hairline">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>3D Model File Converter</span>
+                </div>
+              </th>
+              <th class="p-4 sm:p-5 text-mute font-medium">Typical Cloud Converters</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline text-body">
+            {comparisonRows.map((row) => (
+              <tr>
+                <td class="p-4 sm:p-5 font-medium text-ink">{row.feature}</td>
+                <td class="p-4 sm:p-5 text-ink font-medium bg-emerald-500/5 border-x border-hairline">
+                  <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                    {row.oursTitle}
+                  </span>
+                  <span class="block text-[12px] text-mute mt-0.5">{row.oursDesc}</span>
+                </td>
+                <td class="p-4 sm:p-5 text-mute">
+                  <span
+                    class={`inline-flex items-center gap-1 font-medium ${
+                      row.theirsTone === 'amber'
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
+                    {row.theirsTitle}
+                  </span>
+                  <span class="block text-[12px] text-mute mt-0.5">{row.theirsDesc}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Deep Dive Technical SEO Section -->
+    <div class="max-w-[860px] mx-auto px-4 sm:px-6 space-y-12">
+
+      <div>
+        <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink tracking-[-0.6px] mb-4">
+          Why Client-Side 3D Conversion Is the Future
+        </h2>
+        <p class="text-[15px] leading-7 text-body mb-4">
+          Traditional web converters were built around a 20-year-old server architecture: you send a file across the internet, a central server processes it in a shared queue, and you download the converted file. For 3D CAD models and high-resolution polygon meshes, this legacy model is fundamentally broken:
+        </p>
+        <ul class="space-y-3 text-[14px] sm:text-[15px] leading-6 text-body pl-5 list-disc marker:text-mute mb-6">
+          <li>
+            <strong class="text-ink">Confidential Intellectual Property Risk:</strong> Uploading proprietary STEP files or patent-pending product assemblies creates severe legal and security exposure under corporate NDAs.
+          </li>
+          <li>
+            <strong class="text-ink">Bandwidth Waste:</strong> Uploading a 200MB 3D scan over a standard connection can take several minutes before processing even begins.
+          </li>
+          <li>
+            <strong class="text-ink">Arbitrary Monetization Barriers:</strong> Cloud servers cost money to run, forcing platforms to impose artificial 50MB file size limits, credit counters, and monthly subscriptions.
+          </li>
+        </ul>
+        <p class="text-[15px] leading-7 text-body">
+          By compiling <a href="https://dev.opencascade.org/" target="_blank" rel="noopener noreferrer" class="text-link font-medium hover:underline">OpenCASCADE Technology</a> (the open-source CAD modeling kernel) and <a href="https://threejs.org/" target="_blank" rel="noopener noreferrer" class="text-link font-medium hover:underline">Three.js</a> directly to <a href="https://webassembly.org/" target="_blank" rel="noopener noreferrer" class="text-link font-medium hover:underline">WebAssembly</a> and running them in client-side Web Workers, we bring desktop-grade conversion power directly into your browser tab.
+        </p>
+      </div>
+
+      <!-- USP Details Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+          <h3 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            1. Unlimited Batch Processing
+          </h3>
+          <p class="text-[14px] leading-6 text-body">
+            Whether you are preparing a multi-component 3D print project or migrating archived CAD parts, drop multiple files together. Dedicated Web Workers handle conversions off the main thread and bundle completed outputs into a single ZIP download.
+          </p>
+        </div>
+
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+          <h3 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            2. Integrated 3D Preview & Scaling
+          </h3>
+          <p class="text-[14px] leading-6 text-body">
+            Inspect STL, OBJ, 3MF, and GLB meshes in a built-in WebGL viewer before exporting, and verify bounding-box dimensions (mm) or apply custom scaling presets across every supported format.
+          </p>
+        </div>
+
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+          <h3 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            3. Zero Registration & No Paywalls
+          </h3>
+          <p class="text-[14px] leading-6 text-body">
+            We believe fundamental file format utilities should be freely accessible to designers, students, engineers, and hobbyists worldwide. No user accounts, no email spam, no premium tiers, and zero watermarks on exported geometry.
+          </p>
+        </div>
+
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
+          <h3 class="text-[17px] font-semibold text-ink mb-2 tracking-[-0.3px]">
+            4. Industrial CAD Format Support
+          </h3>
+          <p class="text-[14px] leading-6 text-body">
+            Seamlessly bridge polygon meshes (STL, OBJ, 3MF, GLB) and parametric B-Rep solids (STEP, IGES). Easily tessellate precise engineering models into slicer-ready triangles, or wrap mesh geometry into CAD-compatible solid bodies.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Technical Architecture / For Nerds Section -->
+      <section class="border-t border-hairline pt-12 space-y-8">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-pill bg-canvas-elevated border border-hairline mb-3">
+            <span class="font-mono text-[11px] font-semibold uppercase text-sky-600 dark:text-sky-400 tracking-wider">
+              Engineering Deep Dive · For Nerds
+            </span>
+          </div>
+          <h2 class="text-[22px] sm:text-[28px] font-semibold text-ink tracking-[-0.6px] mb-3">
+            Under the Hood: High-Performance WebAssembly Architecture
+          </h2>
+          <p class="text-[15px] leading-7 text-body">
+            How do you convert complex ISO 10303 STEP CAD assemblies and dense meshes directly inside Chrome, Safari, or Firefox without crashing the browser or burning through cloud servers? Here is an engineering breakdown of our client-side runtime and kernel integrations.
+          </p>
+        </div>
+
+        <!-- 1. Dual-Worker Threading Model -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-7 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[12px] px-2 py-0.5 rounded bg-canvas border border-hairline text-ink font-semibold">01</span>
+            <h3 class="text-[17px] font-semibold text-ink tracking-[-0.3px]">
+              Multi-Threaded Dual-Worker Architecture
+            </h3>
+          </div>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            JavaScript execution is single-threaded by default. Running computationally intensive geometric tessellation or matrix multiplications on the main thread would freeze the DOM, halt UI animations, and trigger "Page Unresponsive" warnings.
+          </p>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            To prevent this, our pipeline partitions tasks into two dedicated Web Workers communicating via asynchronous <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">postMessage</code> calls and zero-copy <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">ArrayBuffer</code> transfers:
+          </p>
+          <ul class="text-[13px] sm:text-[14px] leading-6 text-body space-y-2 pl-5 list-disc marker:text-mute">
+            <li>
+              <strong class="text-ink font-mono text-[13px]">mesh-worker:</strong> Handles polygon-to-polygon conversions (STL, OBJ, 3MF, <a href="https://www.khronos.org/gltf/" target="_blank" rel="noopener noreferrer" class="text-link hover:underline">GLB</a>), vertex welding (1e-5 tolerance), and smooth normal computation using <a href="https://threejs.org/" target="_blank" rel="noopener noreferrer" class="text-link hover:underline">Three.js</a> loaders and exporters.
+            </li>
+            <li>
+              <strong class="text-ink font-mono text-[13px]">cad-worker:</strong> Dedicated to boundary-representation (B-Rep) evaluation and faceted STEP wrapping. Isolates the heavy <a href="https://ocjs.org/" target="_blank" rel="noopener noreferrer" class="text-link hover:underline">OpenCascade.js</a> WebAssembly binary so initial mesh operations load instantly without waiting for the CAD kernel.
+            </li>
+          </ul>
+        </div>
+
+        <!-- 2. OpenCASCADE compiled to WebAssembly -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-7 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[12px] px-2 py-0.5 rounded bg-canvas border border-hairline text-ink font-semibold">02</span>
+            <h3 class="text-[17px] font-semibold text-ink tracking-[-0.3px]">
+              OpenCASCADE Technology (OCCT) in WebAssembly
+            </h3>
+          </div>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            Parametric CAD formats like STEP (ISO 10303) and IGES define exact mathematical representations: Non-Uniform Rational B-Splines (NURBS), conic sections, planes, toroidal surfaces, and topological entity hierarchies (Compounds → Solids → Shells → Faces → Wires → Edges → Vertices).
+          </p>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            Using <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">STEPControl_Reader</code> and <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">IGESControl_Reader</code> with multi-stage transfer fallbacks in OpenCascade.js WebAssembly, the kernel reconstructs B-Rep topology and runs <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">BRepMesh_IncrementalMesh</code> (0.1 linear deflection, 0.5 radian angular deflection) before welding shared face boundaries.
+          </p>
+        </div>
+
+        <!-- 3. Mesh-to-CAD B-Rep Solid Wrapping -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-7 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[12px] px-2 py-0.5 rounded bg-canvas border border-hairline text-ink font-semibold">03</span>
+            <h3 class="text-[17px] font-semibold text-ink tracking-[-0.3px]">
+              Mesh-to-CAD Faceted B-Rep & Automatic Simplification
+            </h3>
+          </div>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            Converting a polygon mesh (STL, OBJ, 3MF, or GLB) into a CAD STEP file creates a faceted boundary representation where each triangle becomes a planar CAD face. Because dense meshes over 20,000 triangles expand to huge STEP outputs (~2.6 KB per triangle), our pipeline supports automatic <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">SimplifyModifier</code> reduction to 20,000 triangles before B-Rep conversion.
+          </p>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            OpenCASCADE then synthesizes the B-Rep shape via <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">StlAPI_Reader</code>, <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">RWStl</code>, or manual planar faces stitched with <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">BRepBuilderAPI_Sewing</code> (0.01 tolerance), and serializes it with <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">STEPControl_Writer</code>.
+          </p>
+        </div>
+
+        <!-- 4. 3MF Packaging & ZIP Deflate via fflate -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-7 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[12px] px-2 py-0.5 rounded bg-canvas border border-hairline text-ink font-semibold">04</span>
+            <h3 class="text-[17px] font-semibold text-ink tracking-[-0.3px]">
+              3MF Open Packaging Convention & fflate Compression
+            </h3>
+          </div>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            A <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">.3mf</code> file is an Open Packaging Convention (OPC) compliant ZIP container enclosing XML documents following the 3MF specification. Using <a href="https://github.com/101arrowz/fflate" target="_blank" rel="noopener noreferrer" class="text-link hover:underline">fflate</a> in-memory DEFLATE/INFLATE compression, our serializer welds vertices and filters degenerate triangles without relying on server-side archive binaries.
+          </p>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            It generates the complete OPC archive structure: <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">[Content_Types].xml</code>, <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">_rels/.rels</code>, and <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">3D/3dmodel.model</code> with explicit <code class="px-1.5 py-0.5 rounded bg-canvas border border-hairline font-mono text-[13px]">unit="millimeter"</code> coordinates so modern slicers open every mesh at accurate scale.
+          </p>
+        </div>
+
+        <!-- 5. Real-Time WebGL Shader Pipeline -->
+        <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-7 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[12px] px-2 py-0.5 rounded bg-canvas border border-hairline text-ink font-semibold">05</span>
+            <h3 class="text-[17px] font-semibold text-ink tracking-[-0.3px]">
+              Hardware-Accelerated WebGL 3D Preview Engine
+            </h3>
+          </div>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            The interactive 3D mesh viewer for STL, OBJ, 3MF, and GLB runs inside an optimized Three.js WebGL context. Geometry bounds are automatically computed with axis-aligned bounding boxes (AABB) to center each model and fit camera framing cleanly.
+          </p>
+          <p class="text-[14px] sm:text-[15px] leading-6 text-body">
+            Combined with automatic dimension analysis and interactive scaling presets (including unit presets like Inches to mm and custom X/Y/Z dimensions), you can inspect geometry and fix scale discrepancies before sending files to a slicer or CAM toolpath generator.
+          </p>
+        </div>
+
+      </section>
+
+      <!-- Official Open-Source Libraries & Format Standards -->
+      <section class="border-t border-hairline pt-8">
+        <div class="mb-5">
+          <p class="font-mono text-[12px] font-medium uppercase text-mute mb-2 tracking-wide">
+            Sources & Attribution
+          </p>
+          <h2 class="text-[20px] sm:text-[22px] font-semibold text-ink tracking-[-0.5px]">
+            Official Libraries & 3D Format Standards
+          </h2>
+          <p class="text-[14px] text-body mt-1">
+            Explore the official open-source projects, runtimes, and specifications powering client-side conversion:
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {officialReferences.map((ref) => (
+            <a
+              href={ref.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-4 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors flex items-start justify-between gap-3 group"
+            >
+              <div class="min-w-0">
+                <span class="text-[14px] font-semibold text-ink group-hover:text-link transition-colors block">
+                  {ref.name}
+                </span>
+                <span class="text-[12px] leading-5 text-body block mt-0.5">
+                  {ref.role}
+                </span>
+                <span class="font-mono text-[11px] text-mute block mt-1 truncate">
+                  {ref.domain}
+                </span>
+              </div>
+              <span aria-hidden="true" class="text-mute group-hover:text-link transition-colors shrink-0 text-[14px]">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Popular Supported Conversions List -->
+      <div class="border-t border-hairline pt-8">
+        <h2 class="text-[20px] sm:text-[22px] font-semibold text-ink tracking-[-0.5px] mb-4">
+          Popular Conversion Pathways
+        </h2>
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3">
+          <a href="/stl-to-obj" class="p-3 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors block text-[13px] font-medium text-ink">
+            STL to OBJ Converter →
+          </a>
+          <a href="/stl-to-step" class="p-3 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors block text-[13px] font-medium text-ink">
+            STL to STEP Converter →
+          </a>
+          <a href="/step-to-stl" class="p-3 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors block text-[13px] font-medium text-ink">
+            STEP to STL Converter →
+          </a>
+          <a href="/obj-to-glb" class="p-3 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors block text-[13px] font-medium text-ink">
+            OBJ to GLB Converter →
+          </a>
+          <a href="/stl-to-3mf" class="p-3 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors block text-[13px] font-medium text-ink">
+            STL to 3MF Converter →
+          </a>
+          <a href="/iges-to-step" class="p-3 rounded-md bg-canvas-elevated border border-hairline hover:border-ink/20 transition-colors block text-[13px] font-medium text-ink">
+            IGES to STEP Converter →
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom CTA Banner -->
+      <div class="bg-canvas-elevated border border-hairline rounded-md p-6 sm:p-8 text-center space-y-4">
+        <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink tracking-[-0.6px]">
+          Ready to Convert Your 3D Models?
+        </h2>
+        <p class="text-[14px] sm:text-[15px] text-body max-w-[500px] mx-auto">
+          Experience instant, private, and unlimited 3D file conversion right inside your web browser. No upload required.
+        </p>
+        <div>
+          <a
+            href="/"
+            class="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-3 rounded-pill bg-ink text-on-ink text-[14px] font-medium hover:opacity-90 transition-opacity"
+          >
+            <span>Start Converting Free</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</Layout>

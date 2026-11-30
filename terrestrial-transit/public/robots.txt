@@ -3,4 +3,4 @@ Allow: /
 
 Sitemap: https://3dmodelfileconverter.com/sitemap-index.xml
 
-# All conversions run client-side — no server-side content to block
+# All conversions run client-side with no server-side content to block

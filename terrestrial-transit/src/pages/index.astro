@@ -2,81 +2,170 @@
 import Layout from '../layouts/Layout.astro';
 import Converter from '../components/converter/Converter';
 import { CONVERSIONS, FORMATS, slug } from '../data/conversions';
+import {
+  CONTACT_EMAIL,
+  LOGO_URL,
+  OG_IMAGE_URL,
+  ORGANIZATION_ID,
+  SITE_NAME,
+  WEBAPP_ID,
+  WEBSITE_ID,
+  resolveCanonicalUrl,
+} from '../lib/seo';
 
-const pageTitle = '3D Model File Converter — Free Online STL, OBJ, STEP, 3MF, GLB & IGES Converter';
-const pageDescription = 'Convert 3D model files between STL, OBJ, STEP, 3MF, GLB, and IGES instantly — free, private, and 100% in-browser. No uploads, no signup, no file-size limits.';
+const pageTitle = '3D Model File Converter | Free Online Converter';
+const pageDescription =
+  'Free 3D model file converter for STL, OBJ, STEP, 3MF, GLB, and IGES. Convert 3D files instantly — 100% in-browser, private, with no uploads or file-size limits.';
+const homeUrl = resolveCanonicalUrl('/');
+
+const faqs = [
+  {
+    question: 'What is a 3D model file converter?',
+    answerHtml:
+      'A 3D model file converter translates 3D geometry, surfaces, and mesh data from one file format into another so a model works across different CAD programs, 3D printing slicers, game engines, and web viewers. Because engineering CAD tools typically use parametric boundary-representation (B-Rep) solids such as STEP or IGES while 3D printers and renderers use polygon meshes such as STL, OBJ, 3MF, or GLB, converting formats bridges incompatible workflows without rebuilding the model from scratch.',
+  },
+  {
+    question: 'Is this 3D file converter free?',
+    answerHtml:
+      'Yes. 3D Model File Converter is 100% free with no subscriptions, hidden charges, watermarks, or conversion caps. You do not need to create an account or submit an email address, and you can batch-convert multiple models at once and download them individually or as a ZIP archive—limited only by your device\'s available browser memory.',
+  },
+  {
+    question: 'Are my files uploaded to a server?',
+    answerHtml:
+      'No. Your 3D files are never uploaded to a server and never leave your device. All file parsing, 3D previewing, and conversion run locally inside your browser using Web Workers and WebAssembly (Three.js for polygon meshes and OpenCASCADE Technology for STEP and IGES CAD models). Once you close or refresh the browser tab, all temporary model data in memory is discarded. Read our <a href="/privacy" class="text-link hover:underline">Privacy Policy</a> for details.',
+  },
+  {
+    question: 'How do I convert STL to STEP?',
+    answerHtml:
+      'Drop your <code>.stl</code> file into the converter above (or open the dedicated <a href="/stl-to-step" class="text-link hover:underline">STL to STEP converter</a>), confirm the source scale under <strong>Default Unit</strong> (mm, cm, m, or inch), select <strong>STEP</strong> in the <strong>Convert to</strong> menu, and click <strong>Convert</strong>. For dense meshes exceeding 20,000 triangles, keep <strong>Simplify to 20k triangles</strong> enabled to keep STEP output size and browser memory manageable. Note that converting a triangle mesh to STEP produces a faceted B-Rep solid where each triangle becomes a flat planar face rather than an editable parametric feature tree.',
+  },
+  {
+    question: 'How do I convert STL to OBJ?',
+    answerHtml:
+      'Drag and drop your ASCII or binary <code>.stl</code> file into the converter (or use the dedicated <a href="/stl-to-obj" class="text-link hover:underline">STL to OBJ converter</a>), optionally set the <strong>Default Unit</strong> or rescale under <strong>Adjust Dimensions</strong>, pick <strong>OBJ</strong> in the <strong>Convert to</strong> dropdown, and click <strong>Convert</strong>. The engine welds duplicate vertices and reconstructs smooth vertex normals to produce an indexed Wavefront <code>.obj</code> mesh ready for Blender, Maya, ZBrush, or game engines.',
+  },
+  {
+    question: 'How do I convert OBJ to GLB?',
+    answerHtml:
+      'Drop your <code>.obj</code> file into the converter (or open the dedicated <a href="/obj-to-glb" class="text-link hover:underline">OBJ to GLB converter</a>), choose <strong>GLB</strong> as the target format, and click <strong>Convert</strong> to download a self-contained binary glTF 2.0 (<code>.glb</code>) file. The converter welds shared vertices, computes smooth normals, and applies a neutral PBR material ready for Three.js, WebGL, Blender, and AR viewers. Note that when dropping a standalone <code>.obj</code> file, the browser does not have access to external <code>.mtl</code> or image texture files stored separately on your disk.',
+  },
+  {
+    question: 'What is the difference between STL and 3MF?',
+    answerHtml:
+      '<strong>STL</strong> (Stereolithography) is a legacy format from 1987 that stores raw, unindexed triangles without embedded units, compression, or metadata—which can cause millimeter-versus-inch scaling mistakes and larger files. <strong>3MF</strong> (3D Manufacturing Format) is a modern ZIP-compressed XML package backed by the 3MF Consortium that stores indexed geometry with explicit unit declarations (this converter writes millimeter units) for smaller, more reliable 3D printing files. You can convert in either direction with our <a href="/stl-to-3mf" class="text-link hover:underline">STL to 3MF</a> and <a href="/3mf-to-stl" class="text-link hover:underline">3MF to STL</a> tools.',
+  },
+  {
+    question: 'What 3D file formats are supported?',
+    answerHtml:
+      'This converter supports six 3D file formats across 25 conversion routes: <strong>STL</strong> (<code>.stl</code>), <strong>OBJ</strong> (<code>.obj</code>), <strong>STEP</strong> (<code>.step</code>, <code>.stp</code>), <strong>3MF</strong> (<code>.3mf</code>), <strong>GLB</strong> (<code>.glb</code>), and <strong>IGES</strong> (<code>.iges</code>, <code>.igs</code>). STL, OBJ, STEP, 3MF, and GLB work as both input and output formats, while IGES is supported as an input format only and converts to any of the other five formats.',
+  },
+];
+
+const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 const structuredData = [
   {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "3D Model File Converter",
-    "url": "https://3dmodelfileconverter.com",
-    "description": pageDescription,
-    "applicationCategory": "DesignApplication",
-    "operatingSystem": "Any (browser-based)",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': WEBAPP_ID,
+    name: SITE_NAME,
+    url: homeUrl,
+    description: pageDescription,
+    image: OG_IMAGE_URL,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (browser-based)',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
     },
-    "browserRequirements": "Requires a modern browser with WebAssembly support",
-    "featureList": [
-      "STL to OBJ conversion",
-      "STL to STEP conversion",
-      "STL to 3MF conversion",
-      "STL to GLB conversion",
-      "OBJ to STL conversion",
-      "OBJ to STEP conversion",
-      "OBJ to 3MF conversion",
-      "OBJ to GLB conversion",
-      "STEP to STL conversion",
-      "STEP to OBJ conversion",
-      "STEP to 3MF conversion",
-      "STEP to GLB conversion",
-      "3MF to STL conversion",
-      "3MF to OBJ conversion",
-      "3MF to STEP conversion",
-      "3MF to GLB conversion",
-      "GLB to STL conversion",
-      "GLB to OBJ conversion",
-      "GLB to STEP conversion",
-      "GLB to 3MF conversion",
-      "IGES to STL conversion",
-      "IGES to OBJ conversion",
-      "IGES to STEP conversion",
-      "IGES to 3MF conversion",
-      "IGES to GLB conversion",
-      "100% client-side processing",
-      "No file upload required",
-      "Batch conversion support",
-      "3D preview before download"
-    ]
+    browserRequirements: 'Requires a modern browser with WebAssembly support',
+    isPartOf: {
+      '@id': WEBSITE_ID,
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: homeUrl,
+    },
+    publisher: {
+      '@id': ORGANIZATION_ID,
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: homeUrl,
+    },
+    featureList: [
+      'STL to OBJ conversion',
+      'STL to STEP conversion',
+      'STL to 3MF conversion',
+      'STL to GLB conversion',
+      'OBJ to STL conversion',
+      'OBJ to STEP conversion',
+      'OBJ to 3MF conversion',
+      'OBJ to GLB conversion',
+      'STEP to STL conversion',
+      'STEP to OBJ conversion',
+      'STEP to 3MF conversion',
+      'STEP to GLB conversion',
+      '3MF to STL conversion',
+      '3MF to OBJ conversion',
+      '3MF to STEP conversion',
+      '3MF to GLB conversion',
+      'GLB to STL conversion',
+      'GLB to OBJ conversion',
+      'GLB to STEP conversion',
+      'GLB to 3MF conversion',
+      'IGES to STL conversion',
+      'IGES to OBJ conversion',
+      'IGES to STEP conversion',
+      'IGES to 3MF conversion',
+      'IGES to GLB conversion',
+      '100% client-side processing',
+      'No file upload required',
+      'Batch conversion support',
+      '3D mesh preview before download',
+    ],
   },
   {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "3D Model File Converter",
-    "url": "https://3dmodelfileconverter.com",
-    "description": pageDescription,
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://3dmodelfileconverter.com/?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    name: SITE_NAME,
+    url: homeUrl,
+    description: pageDescription,
+    inLanguage: 'en-US',
+    publisher: {
+      '@id': ORGANIZATION_ID,
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: homeUrl,
+    },
   },
   {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "3D Model File Converter",
-    "url": "https://3dmodelfileconverter.com",
-    "logo": "https://3dmodelfileconverter.com/favicon.svg",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "email": "hello@3dmodelfileconverter.com",
-      "contactType": "customer support"
-    }
-  }
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': ORGANIZATION_ID,
+    name: SITE_NAME,
+    url: homeUrl,
+    logo: LOGO_URL,
+    email: CONTACT_EMAIL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: CONTACT_EMAIL,
+      contactType: 'customer support',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${homeUrl}#faq`,
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: stripHtml(item.answerHtml),
+      },
+    })),
+  },
 ];
 
 const inputFormats = [...new Set(CONVERSIONS.map(c => c.from))];
@@ -89,23 +178,25 @@ const conversionGroups = inputFormats.map(from => ({
 <Layout
   title={pageTitle}
   description={pageDescription}
-  canonicalPath=""
-  ogTitle="3D Model File Converter — Free, Private, In-Browser"
+  canonicalPath="/"
+  ogTitle="3D Model File Converter | Free, Private, In-Browser"
   ogDescription="Instantly convert STL, OBJ, STEP, 3MF, GLB, and IGES files. No uploads, no signup. Runs 100% in your browser."
+  ogImageAlt="3D Model File Converter: Convert STL, OBJ, STEP, 3MF, GLB, and IGES files free online"
+  keywords="3d model file converter, 3d file converter, stl converter, obj converter, step converter, 3mf converter, glb converter, iges converter, free online 3d converter, convert 3d files, stl to obj, obj to stl, step to stl, 3d printing file converter"
   structuredData={structuredData}
 >
-  <section class="py-16 sm:py-20">
+  <section class="py-10 sm:py-20">
     <!-- Hero -->
-    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-12">
-      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-4 tracking-wide">
+    <div class="text-center max-w-[800px] mx-auto px-4 sm:px-6 mb-8 sm:mb-12">
+      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3 sm:mb-4 tracking-wide">
         Free · Private · In-Browser
       </p>
-      <h1 class="text-[32px] sm:text-[48px] font-semibold leading-[1] tracking-[-2.4px] text-ink mb-4">
+      <h1 class="text-[30px] sm:text-[48px] font-semibold leading-[1.06] sm:leading-[1] tracking-[-1px] sm:tracking-[-2.4px] text-ink mb-3 sm:mb-4">
         3D Model File Converter
       </h1>
-      <p class="text-[16px] leading-6 text-body max-w-[600px] mx-auto">
+      <p class="text-[15px] sm:text-[16px] leading-6 text-body max-w-[600px] mx-auto">
         Convert between STL, OBJ, STEP, 3MF, GLB, and IGES.
-        Runs entirely in your browser&mdash;your files never leave your device.
+        Runs entirely in your browser. Your files never leave your device.
       </p>
     </div>
 
@@ -114,35 +205,35 @@ const conversionGroups = inputFormats.map(from => ({
   </section>
 
   <!-- How it works -->
-  <section class="py-16 border-t border-hairline">
+  <section class="py-10 sm:py-16 border-t border-hairline">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
-      <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-8 text-center tracking-wide">
+      <h2 class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-8 text-center tracking-wide">
         How it works
-      </p>
+      </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">📁</div>
+          <div class="text-[24px] mb-3" aria-hidden="true">📁</div>
           <h3 class="text-[14px] font-semibold text-ink mb-1">Drop your files</h3>
           <p class="text-[14px] leading-5 text-body">
             Drag and drop one or many 3D model files. We detect the format automatically.
           </p>
         </div>
         <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">🔄</div>
+          <div class="text-[24px] mb-3" aria-hidden="true">🔄</div>
           <h3 class="text-[14px] font-semibold text-ink mb-1">Choose output format</h3>
           <p class="text-[14px] leading-5 text-body">
             Pick from compatible formats. We show you when a conversion is lossy so there are no surprises.
           </p>
         </div>
         <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">⚡</div>
+          <div class="text-[24px] mb-3" aria-hidden="true">⚡</div>
           <h3 class="text-[14px] font-semibold text-ink mb-1">Convert instantly</h3>
           <p class="text-[14px] leading-5 text-body">
-            Everything runs in Web Workers. Your browser does all the work&mdash;nothing is uploaded anywhere.
+            Everything runs in Web Workers. Your browser does all the work, so nothing is uploaded anywhere.
           </p>
         </div>
         <div class="bg-canvas-elevated border border-hairline rounded-md p-6">
-          <div class="text-[24px] mb-3">📦</div>
+          <div class="text-[24px] mb-3" aria-hidden="true">📦</div>
           <h3 class="text-[14px] font-semibold text-ink mb-1">Download results</h3>
           <p class="text-[14px] leading-5 text-body">
             Get each file individually or download all as a ZIP. Unlimited conversions, forever free.
@@ -153,7 +244,7 @@ const conversionGroups = inputFormats.map(from => ({
   </section>
 
   <!-- SEO Long-Form Content Section -->
-  <section class="py-16 border-t border-hairline">
+  <section class="py-10 sm:py-16 border-t border-hairline">
     <div class="max-w-[860px] mx-auto px-4 sm:px-6">
 
       <article class="space-y-10">
@@ -163,7 +254,7 @@ const conversionGroups = inputFormats.map(from => ({
             What Is a 3D Model File Converter?
           </h2>
           <p class="text-[15px] leading-7 text-body mb-4">
-            A 3D model file converter transforms geometry, surfaces, and mesh data from one file format to another. Engineers working in SolidWorks or Fusion 360 might need to export a precise STEP assembly into a lightweight STL mesh for 3D printing. Game developers may need to convert a scanned OBJ file into GLB for real-time WebGL rendering. Architects often receive IGES drawings from legacy CAD systems and need to bring them into a modern 3MF workflow for additive manufacturing. Every discipline in the 3D ecosystem runs into format barriers — and a reliable converter eliminates that friction.
+            A 3D model file converter transforms geometry, surfaces, and mesh data from one file format to another. Engineers working in SolidWorks or Fusion 360 might need to export a precise STEP assembly into a lightweight STL mesh for 3D printing. Game developers may need to convert a scanned OBJ file into GLB for real-time WebGL rendering. Architects often receive IGES drawings from legacy CAD systems and need to bring them into a modern 3MF workflow for additive manufacturing. Every discipline in the 3D ecosystem runs into format barriers, and a reliable converter eliminates that friction.
           </p>
           <p class="text-[15px] leading-7 text-body">
             Our 3D model file converter supports six of the most widely used formats in engineering, design, and creative industries: <strong>STL</strong>, <strong>OBJ</strong>, <strong>STEP</strong>, <strong>3MF</strong>, <strong>GLB</strong>, and <strong>IGES</strong>. Together these cover the full spectrum from parametric CAD solid models to polygon meshes optimized for rendering, slicing, and web delivery. The tool generates 25 unique conversion paths, letting you move between any pair without installing desktop software or uploading sensitive intellectual property to a remote server.
@@ -179,7 +270,7 @@ const conversionGroups = inputFormats.map(from => ({
             Most online converters require you to upload your files to a cloud server, wait in a queue, and then download the result. That workflow introduces three serious problems. First, <strong>privacy risk</strong>: your proprietary CAD models, patent-pending prototypes, or client work travels across the internet and sits on someone else's infrastructure. Second, <strong>file-size limits</strong>: many services cap uploads at 50 MB or 100 MB, making them useless for high-poly 3D scans or dense assemblies. Third, <strong>speed</strong>: upload and download times depend on your connection, and peak-hour queues can add minutes or hours.
           </p>
           <p class="text-[15px] leading-7 text-body">
-            Our converter runs <strong>100% in your browser</strong>. When you drop a file, it stays on your machine. The conversion engine — powered by <a href="https://dev.opencascade.org/" class="text-link hover:underline" rel="noopener noreferrer" target="_blank">OpenCASCADE Technology</a> compiled to WebAssembly and Three.js running in Web Workers — processes everything in your device's local memory. Once you close the tab, the data is gone. There are no uploads, no server logs, no accounts, and no limits on file size or the number of conversions you perform. This is how every file-conversion tool should work.
+            Our converter runs <strong>100% in your browser</strong>. When you drop a file, it stays on your machine. The conversion engine, powered by <a href="https://dev.opencascade.org/" class="text-link hover:underline" rel="noopener noreferrer" target="_blank">OpenCASCADE Technology</a> compiled to WebAssembly and Three.js running in Web Workers, processes everything in your device's local memory. Once you close the tab, the data is gone. There are no uploads, no server logs, no accounts, and no limits on file size or the number of conversions you perform. This is how every file-conversion tool should work.
           </p>
         </div>
 
@@ -195,7 +286,7 @@ const conversionGroups = inputFormats.map(from => ({
             <div class="bg-canvas-elevated border border-hairline rounded-md p-5">
               <h3 class="font-mono text-[13px] font-bold text-ink mb-2">STL (Stereolithography)</h3>
               <p class="text-[13px] leading-5 text-body">
-                The de-facto standard for FDM and SLA 3D printing. STL stores raw triangle geometry without color, texture, or unit information. Nearly every slicer — Cura, PrusaSlicer, Bambu Studio — accepts STL natively.
+                The de-facto standard for FDM and SLA 3D printing. STL stores raw triangle geometry without color, texture, or unit information. Nearly every slicer, including Cura, PrusaSlicer, and Bambu Studio, accepts STL natively.
               </p>
             </div>
             <div class="bg-canvas-elevated border border-hairline rounded-md p-5">
@@ -213,7 +304,7 @@ const conversionGroups = inputFormats.map(from => ({
             <div class="bg-canvas-elevated border border-hairline rounded-md p-5">
               <h3 class="font-mono text-[13px] font-bold text-ink mb-2">3MF (3D Manufacturing Format)</h3>
               <p class="text-[13px] leading-5 text-body">
-                A modern, XML-based format backed by Microsoft and the 3MF Consortium. 3MF packages mesh geometry with color, material, units, and print-ticket metadata in a single compressed archive — replacing STL in advanced slicers.
+                A modern, XML-based format backed by Microsoft and the 3MF Consortium. 3MF packages mesh geometry with explicit units and compressed ZIP packaging to replace STL in modern slicers.
               </p>
             </div>
             <div class="bg-canvas-elevated border border-hairline rounded-md p-5">
@@ -225,7 +316,7 @@ const conversionGroups = inputFormats.map(from => ({
             <div class="bg-canvas-elevated border border-hairline rounded-md p-5">
               <h3 class="font-mono text-[13px] font-bold text-ink mb-2">IGES (Initial Graphics Exchange)</h3>
               <p class="text-[13px] leading-5 text-body">
-                A legacy CAD interchange format still common in aerospace, automotive, and manufacturing. Our converter accepts IGES as input and translates it to any of the five output formats — bridging decades-old archives with modern tools.
+                A legacy CAD interchange format still common in aerospace, automotive, and manufacturing. Our converter accepts IGES as input and translates it to any of the five output formats, bridging decades-old archives with modern tools.
               </p>
             </div>
           </div>
@@ -237,10 +328,10 @@ const conversionGroups = inputFormats.map(from => ({
             Who Uses This 3D Model File Converter?
           </h2>
           <p class="text-[15px] leading-7 text-body mb-4">
-            Our user base spans hobbyists, freelancers, and enterprise teams. <strong>3D printing enthusiasts</strong> convert STEP or OBJ files to STL or 3MF before slicing. <strong>Product designers</strong> export STEP assemblies from Fusion 360 to GLB for web-based client reviews. <strong>Game developers</strong> convert OBJ or GLB assets between engines. <strong>Mechanical engineers</strong> bring legacy IGES drawings into STEP for modern CAD editing. <strong>Architects</strong> convert complex meshes into 3MF for full-color additive manufacturing of scale models.
+            Our user base spans hobbyists, freelancers, and enterprise teams. <strong>3D printing enthusiasts</strong> convert STEP or OBJ files to STL or 3MF before slicing. <strong>Product designers</strong> export STEP assemblies from Fusion 360 to GLB for web-based client reviews. <strong>Game developers</strong> convert OBJ or GLB assets between engines. <strong>Mechanical engineers</strong> bring legacy IGES drawings into STEP for modern CAD editing. <strong>Architects</strong> convert complex meshes into 3MF with reliable millimeter units for additive manufacturing of scale models.
           </p>
           <p class="text-[15px] leading-7 text-body">
-            Because the converter handles both mesh formats (STL, OBJ, 3MF, GLB) and parametric CAD formats (STEP, IGES), it bridges two worlds that normally require separate software stacks. The built-in 3D preview lets you inspect your model before downloading, and batch processing means you can convert entire project folders in one session.
+            Because the converter handles both mesh formats (STL, OBJ, 3MF, GLB) and parametric CAD formats (STEP, IGES), it bridges two worlds that normally require separate software stacks. The built-in 3D preview lets you inspect mesh models before downloading, and batch processing means you can convert entire project folders in one session.
           </p>
         </div>
 
@@ -250,10 +341,10 @@ const conversionGroups = inputFormats.map(from => ({
             Under the Hood: WebAssembly-Powered Conversion
           </h2>
           <p class="text-[15px] leading-7 text-body mb-4">
-            Converting between CAD and mesh formats is computationally intensive. Tessellating a STEP B-Rep model into triangles involves evaluating NURBS surfaces, computing chord tolerances, and generating normal vectors — operations that traditionally require a desktop CAD kernel. We compile OpenCASCADE, a production-grade open-source CAD kernel used by FreeCAD and KiCad, into WebAssembly so it runs at near-native speed in your browser. Mesh-to-mesh conversions leverage Three.js's well-tested loader and exporter pipeline, also executing in background Web Workers so the UI stays responsive even with million-triangle models.
+            Converting between CAD and mesh formats is computationally intensive. Tessellating a STEP B-Rep model into triangles involves evaluating NURBS surfaces, computing chord tolerances, and generating normal vectors, operations that traditionally require a desktop CAD kernel. We compile OpenCASCADE, a production-grade open-source CAD kernel used by FreeCAD and KiCad, into WebAssembly so it runs at near-native speed in your browser. Mesh-to-mesh conversions leverage Three.js's well-tested loader and exporter pipeline, also executing in background Web Workers so the UI stays responsive even with million-triangle models.
           </p>
           <p class="text-[15px] leading-7 text-body">
-            The result is an architecture that handles conversions like STL to OBJ, STEP to GLB, or IGES to 3MF with the same reliability you would expect from a desktop application — but with zero installation, zero configuration, and instant availability on any device with a modern browser.
+            The result is an architecture that handles conversions like <a href="/stl-to-obj" class="text-link hover:underline">STL to OBJ</a>, <a href="/step-to-glb" class="text-link hover:underline">STEP to GLB</a>, or <a href="/iges-to-3mf" class="text-link hover:underline">IGES to 3MF</a> with the same reliability you would expect from a desktop application, with zero installation, zero configuration, and instant availability on any device with a modern browser. Explore our <a href="/more-info" class="text-link hover:underline">full architecture overview</a> to learn more.
           </p>
         </div>
       </article>
@@ -261,8 +352,54 @@ const conversionGroups = inputFormats.map(from => ({
     </div>
   </section>
 
+  <!-- Frequently Asked Questions -->
+  <section id="faq" aria-labelledby="faq-heading" class="py-10 sm:py-16 border-t border-hairline">
+    <div class="max-w-[860px] mx-auto px-4 sm:px-6">
+      <div class="mb-6 sm:mb-8">
+        <p class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3 tracking-wide">
+          FAQ
+        </p>
+        <h2 id="faq-heading" class="text-[22px] sm:text-[26px] font-semibold text-ink tracking-[-0.5px]">
+          Frequently Asked Questions
+        </h2>
+      </div>
+
+      <div class="bg-canvas-elevated border border-hairline rounded-md divide-y divide-hairline">
+        {faqs.map((item, index) => (
+          <details class="group" open={index === 0}>
+            <summary class="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-6 sm:py-5 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-left focus-visible:outline-2 focus-visible:outline-link focus-visible:-outline-offset-2">
+              <h3 class="text-[15px] sm:text-[16px] font-semibold leading-6 text-ink">
+                {item.question}
+              </h3>
+              <span
+                aria-hidden="true"
+                class="shrink-0 w-7 h-7 rounded-full border border-hairline bg-canvas flex items-center justify-center text-mute group-hover:text-ink group-hover:border-ink/20 transition-colors"
+              >
+                <svg
+                  class="w-3.5 h-3.5 transition-transform duration-200 group-open:rotate-180"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </span>
+            </summary>
+            <div class="px-5 pb-5 sm:px-6 sm:pb-6">
+              <p
+                class="text-[14px] sm:text-[15px] leading-6 sm:leading-7 text-body [&_strong]:font-semibold [&_strong]:text-ink [&_code]:font-mono [&_code]:text-[0.92em] [&_code]:text-ink"
+                set:html={item.answerHtml}
+              />
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <!-- All Conversions Grid -->
-  <section class="py-16 border-t border-hairline">
+  <section class="py-10 sm:py-16 border-t border-hairline">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
       <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink mb-2 text-center tracking-[-0.5px]">
         All Supported Conversions
@@ -270,18 +407,18 @@ const conversionGroups = inputFormats.map(from => ({
       <p class="text-[14px] leading-5 text-body text-center mb-8 max-w-[600px] mx-auto">
         Click any conversion pair below to open a dedicated converter with detailed format guides and technical notes.
       </p>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-x-4 gap-y-6 sm:gap-6">
         {conversionGroups.map(({ from, conversions }) => (
           <div>
-            <h3 class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-3">
+            <h3 class="font-mono text-[12px] font-medium leading-4 uppercase text-mute mb-2.5 sm:mb-3">
               {FORMATS[from]} Conversions
             </h3>
-            <ul class="space-y-2">
+            <ul class="space-y-1 sm:space-y-2">
               {conversions.map((c) => (
                 <li>
                   <a
                     href={`/${slug(c.from, c.to)}`}
-                    class="text-[14px] leading-5 text-link hover:text-ink hover:underline transition-colors"
+                    class="inline-block py-1 sm:py-0 text-[14px] leading-5 text-link hover:text-ink hover:underline transition-colors"
                   >
                     {FORMATS[c.from]} to {FORMATS[c.to]}
                   </a>

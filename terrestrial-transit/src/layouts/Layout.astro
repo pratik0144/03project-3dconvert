@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { OG_IMAGE_URL, SITE_NAME, resolveCanonicalUrl } from '../lib/seo';
 
 interface Props {
   title?: string;
@@ -10,24 +11,40 @@ interface Props {
   ogTitle?: string;
   ogDescription?: string;
   ogType?: string;
-  structuredData?: object;
+  ogImageAlt?: string;
+  keywords?: string;
+  noindex?: boolean;
+  structuredData?: object | object[];
 }
 
 const {
-  title = '3D Model File Converter — Free Online STL, OBJ, STEP, 3MF, GLB & IGES Converter',
-  description = 'Convert 3D model files between STL, OBJ, STEP, 3MF, GLB, and IGES instantly — free, private, and 100% in-browser. No uploads, no signup, no file-size limits.',
+  title = '3D Model File Converter | Free Online 3D File Converter',
+  description = 'Free 3D model file converter for STL, OBJ, STEP, 3MF, GLB, and IGES. Fast, private, and 100% in-browser with no uploads, signups, or file-size limits.',
   canonicalPath = '',
   ogTitle,
   ogDescription,
   ogType = 'website',
+  ogImageAlt,
+  keywords,
+  noindex = false,
   structuredData,
 } = Astro.props;
 
-const siteUrl = 'https://3dmodelfileconverter.com';
-const canonicalUrl = `${siteUrl}${canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath}`.replace(/\/$/, '') || siteUrl;
+const canonicalUrl = resolveCanonicalUrl(canonicalPath);
 const resolvedOgTitle = ogTitle || title;
 const resolvedOgDescription = ogDescription || description;
-const ogImage = `${siteUrl}/og-image.png`;
+const resolvedOgImageAlt =
+  ogImageAlt ||
+  `${SITE_NAME}: Free online tool to convert STL, OBJ, STEP, 3MF, GLB, and IGES files`;
+const robotsContent = noindex
+  ? 'noindex, follow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const structuredDataList = structuredData
+  ? Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData]
+  : [];
 ---
 
 <!doctype html>
@@ -35,49 +52,121 @@ const ogImage = `${siteUrl}/og-image.png`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta id="theme-color-meta" name="theme-color" content="#fafafa" />
 
     <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
+    <link id="favicon-svg" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link id="favicon-png" rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link id="favicon-ico" rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="3D Model File Converter" />
+    <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
     <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Prevent theme FOUC and keep dark/light favicon & theme-color synchronized -->
+    <script is:inline>
+      (function () {
+        var transitionTimer = null;
+        var mql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+
+        function applyTheme(isDark, opts) {
+          var root = document.documentElement;
+          var animate = opts && opts.animate;
+          var persist = opts && opts.persist;
+
+          if (animate) {
+            root.classList.add('theme-transitioning');
+            if (transitionTimer) clearTimeout(transitionTimer);
+            transitionTimer = setTimeout(function () {
+              root.classList.remove('theme-transitioning');
+              transitionTimer = null;
+            }, 380);
+          }
+
+          root.classList.toggle('dark', isDark);
+
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', isDark ? '#1b1d1e' : '#fafafa');
+
+          var svgIcon = document.getElementById('favicon-svg');
+          var pngIcon = document.getElementById('favicon-png');
+          var icoIcon = document.getElementById('favicon-ico');
+
+          if (svgIcon) {
+            svgIcon.setAttribute('href', isDark ? '/favicon-dark.svg' : '/favicon-light.svg');
+          }
+          if (pngIcon) {
+            pngIcon.setAttribute('href', isDark ? '/favicon-dark-96x96.png' : '/favicon-96x96.png');
+          }
+          if (icoIcon) {
+            icoIcon.setAttribute('href', isDark ? '/favicon-dark-96x96.png' : '/favicon.ico');
+          }
+
+          if (persist) {
+            try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+          }
+
+          var btn = document.querySelector('[data-theme-toggle]');
+          if (btn) btn.setAttribute('aria-checked', String(isDark));
+        }
+
+        window.__setTheme = function (theme, animate) {
+          applyTheme(theme === 'dark', { persist: true, animate: animate !== false });
+        };
+
+        window.__toggleTheme = function () {
+          var nextDark = !document.documentElement.classList.contains('dark');
+          applyTheme(nextDark, { persist: true, animate: true });
+        };
+
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var initialDark = saved === 'dark' ? true : saved === 'light' ? false : !!(mql && mql.matches);
+        applyTheme(initialDark, { persist: false, animate: false });
+
+        if (mql && typeof mql.addEventListener === 'function') {
+          mql.addEventListener('change', function (e) {
+            var currentSaved = null;
+            try { currentSaved = localStorage.getItem('theme'); } catch (err) {}
+            if (!currentSaved) {
+              applyTheme(e.matches, { persist: false, animate: true });
+            }
+          });
+        }
+      })();
+    </script>
 
     <!-- Primary Meta Tags -->
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <meta name="author" content={SITE_NAME} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    <meta name="robots" content={robotsContent} />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:title" content={resolvedOgTitle} />
     <meta property="og:description" content={resolvedOgDescription} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={OG_IMAGE_URL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="3D Model File Converter — Free online tool to convert STL, OBJ, STEP, 3MF, GLB, and IGES files" />
-    <meta property="og:site_name" content="3D Model File Converter" />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={resolvedOgTitle} />
     <meta name="twitter:description" content={resolvedOgDescription} />
-    <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content="3D Model File Converter — Free online tool to convert STL, OBJ, STEP, 3MF, GLB, and IGES files" />
+    <meta name="twitter:image" content={OG_IMAGE_URL} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
 
     <!-- Structured Data (JSON-LD) -->
-    {structuredData && Array.isArray(structuredData) ? (
-      structuredData.map((data: object) => (
-        <script type="application/ld+json" set:html={JSON.stringify(data)} />
-      ))
-    ) : structuredData ? (
-      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    ) : null}
+    {structuredDataList.map((data: object) => (
+      <script type="application/ld+json" set:html={JSON.stringify(data)} />
+    ))}
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
